@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import WorldCanvas from './WorldCanvas.jsx';
 import {
@@ -7,6 +7,8 @@ import {
   Settings, Menu, X, Star, Trophy, PawPrint, Shield,
   WandSparkles, LogOut, ChevronRight, ArrowLeft
 } from 'lucide-react';
+
+const PROFILE_KEY = 'bestieverse_player_profile';
 
 const nav = [
   ['Home', 'home'],
@@ -53,6 +55,22 @@ const worlds = [
   ['Dream Garden', 'Grow flowers and make wishes', '🌷']
 ];
 
+function readSavedProfile() {
+  try {
+    return JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+  } catch {
+    return null;
+  }
+}
+
+function saveProfile(profile) {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+  } catch (error) {
+    console.error('Could not save player profile:', error);
+  }
+}
+
 function Header({ eyebrow, title, desc }) {
   return (
     <div className="page-heading">
@@ -64,6 +82,8 @@ function Header({ eyebrow, title, desc }) {
 }
 
 function App() {
+  const [authLoading, setAuthLoading] = useState(true);
+
   const [page, setPage] = useState('Home');
   const [selectedWorld, setSelectedWorld] = useState('');
   const [gender, setGender] = useState('');
@@ -75,6 +95,86 @@ function App() {
   const [demoUser, setDemoUser] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  // Restore login and player profile when the app opens.
+  useEffect(() => {
+    let mounted = true;
+
+    const restoreProfile = (userEmail = '') => {
+      const saved = readSavedProfile();
+
+      if (!mounted) return;
+
+      if (saved) {
+        setGender(saved.gender || '');
+        setName(saved.name || '');
+        setCharacterConfirmed(Boolean(saved.characterConfirmed));
+      }
+
+      if (userEmail) {
+        setDemoUser(userEmail.split('@')[0]);
+        setCharacter(true);
+        setNotice('Welcome back to your universe ✦');
+      } else if (saved?.isGuest) {
+        setDemoUser(saved.demoUser || 'Guest Bestie');
+        setCharacter(true);
+        setNotice('Welcome back, Guest Bestie ✦');
+      } else {
+        setCharacter(false);
+        setCharacterConfirmed(false);
+      }
+    };
+
+    const initialize = async () => {
+      if (supabase) {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (!mounted) return;
+
+        if (error) {
+          console.error('Session restore error:', error.message);
+        }
+
+        if (data?.session?.user) {
+          restoreProfile(data.session.user.email || '');
+        } else {
+          restoreProfile();
+        }
+      } else {
+        restoreProfile();
+      }
+
+      if (mounted) setAuthLoading(false);
+    };
+
+    let subscription;
+
+    if (supabase) {
+      const result = supabase.auth.onAuthStateChange((event, session) => {
+        if (!mounted) return;
+
+        if (session?.user) {
+          restoreProfile(session.user.email || '');
+        } else if (event === 'SIGNED_OUT') {
+          setCharacter(false);
+          setCharacterConfirmed(false);
+          setGender('');
+          setName('');
+          setDemoUser('');
+          localStorage.removeItem(PROFILE_KEY);
+        }
+      });
+
+      subscription = result.data.subscription;
+    }
+
+    initialize();
+
+    return () => {
+      mounted = false;
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   const choosePage = (p) => {
     setPage(p);
@@ -92,21 +192,39 @@ function App() {
       return;
     }
 
-    if (supabase) {
-      const { error } = await supabase.auth.signInWithPassword({
-        email, password
-      });
-
-      if (error) {
-        setNotice(error.message);
-        return;
-      }
+    if (!supabase) {
+      setNotice('Supabase is not connected. Please configure your environment variables.');
+      return;
     }
 
-    setDemoUser(email.split('@')[0]);
-    setNotice('Login successful!');
+    setNotice('Logging in...');
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    const saved = readSavedProfile();
+
+    setDemoUser(data.user?.email?.split('@')[0] || 'Bestie');
     setCharacter(true);
-    setCharacterConfirmed(false);
+
+    if (saved && !saved.isGuest) {
+      setGender(saved.gender || '');
+      setName(saved.name || '');
+      setCharacterConfirmed(Boolean(saved.characterConfirmed));
+    } else {
+      setGender('');
+      setName('');
+      setCharacterConfirmed(false);
+    }
+
+    setNotice('Login successful! Welcome back.');
   };
 
   const register = async () => {
@@ -115,22 +233,51 @@ function App() {
       return;
     }
 
-    if (supabase) {
-      const { error } = await supabase.auth.signUp({
-        email, password
-      });
+    if (!supabase) {
+      setNotice('Connect Supabase before creating a real account.');
+      return;
+    }
 
-      setNotice(
-        error
-          ? error.message
-          : 'Registration submitted. Check your email if confirmation is enabled.'
-      );
+    if (password.length < 6) {
+      setNotice('Password must be at least 6 characters.');
+      return;
+    }
+
+    setNotice('Creating account...');
+
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password
+    });
+
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    if (data.session) {
+      setDemoUser(email.split('@')[0]);
+      setCharacter(true);
+      setCharacterConfirmed(false);
+      setGender('');
+      setName('');
+      setNotice('Account created successfully!');
     } else {
-      setNotice('Registration preview only. Connect Supabase to create real accounts.');
+      setNotice('Registration submitted. Check your email to confirm your account.');
     }
   };
 
   const guestPreview = () => {
+    const guestProfile = {
+      isGuest: true,
+      demoUser: 'Guest Bestie',
+      gender: '',
+      name: '',
+      characterConfirmed: false
+    };
+
+    saveProfile(guestProfile);
+
     setDemoUser('Guest Bestie');
     setNotice('Welcome to your universe ✦');
     setCharacter(true);
@@ -145,14 +292,35 @@ function App() {
       return;
     }
 
-    setName(name.trim());
-    setNotice(`Welcome, ${name.trim()}!`);
+    const finalName = name.trim();
+
+    const profile = {
+      isGuest: !supabase || !demoUser || demoUser === 'Guest Bestie',
+      demoUser: demoUser || 'Guest Bestie',
+      gender,
+      name: finalName,
+      characterConfirmed: true
+    };
+
+    saveProfile(profile);
+
+    setName(finalName);
+    setNotice(`Welcome, ${finalName}!`);
     setCharacterConfirmed(true);
     setPage('Home');
   };
 
   const signOut = async () => {
-    if (supabase) await supabase.auth.signOut();
+    if (supabase) {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        setNotice(error.message);
+        return;
+      }
+    }
+
+    localStorage.removeItem(PROFILE_KEY);
 
     setCharacter(false);
     setCharacterConfirmed(false);
@@ -162,8 +330,23 @@ function App() {
     setPage('Home');
     setSelectedWorld('');
     setMobileOpen(false);
-    setNotice('Welcome to your universe ✦');
+    setEmail('');
+    setPassword('');
+    setNotice('You have signed out successfully.');
   };
+
+  if (authLoading) {
+    return (
+      <main className="auth-screen">
+        <div className="auth-glow" />
+        <div className="auth-card">
+          <div className="brand-mark"><Sparkles size={19} /></div>
+          <h1>BESTIE<span>VERSE</span></h1>
+          <p className="muted">Restoring your magical universe...</p>
+        </div>
+      </main>
+    );
+  }
 
   if (!character) {
     return (
@@ -178,26 +361,40 @@ function App() {
           <div className="auth-fields">
             <label>
               Email
-              <input value={email} onChange={e => setEmail(e.target.value)}
-                placeholder="you@example.com" type="email" />
+              <input
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                type="email"
+              />
             </label>
+
             <label>
               Password
-              <input value={password} onChange={e => setPassword(e.target.value)}
-                placeholder="Password" type="password" />
+              <input
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                placeholder="Password"
+                type="password"
+              />
             </label>
+
             <div className="auth-actions">
               <button className="primary" onClick={login}>
                 Login <ChevronRight size={17} />
               </button>
-              <button className="secondary" onClick={register}>Create account</button>
+              <button className="secondary" onClick={register}>
+                Create account
+              </button>
             </div>
           </div>
 
           <div className="divider"><span>OR PREVIEW THE WORLD</span></div>
+
           <button className="ghost full" onClick={guestPreview}>
             Continue as guest
           </button>
+
           <p className="tiny">{notice}</p>
         </div>
       </main>
@@ -241,13 +438,19 @@ function App() {
 
           <label className="name-label">
             Character name
-            <input value={name} onChange={e => setName(e.target.value)}
-              placeholder="Your player name" maxLength={20} />
+            <input
+              value={name}
+              onChange={e => setName(e.target.value)}
+              placeholder="Your player name"
+              maxLength={20}
+            />
           </label>
 
-          <button className="primary full"
+          <button
+            className="primary full"
             disabled={!gender || !name.trim()}
-            onClick={confirmCharacter}>
+            onClick={confirmCharacter}
+          >
             Confirm character <ChevronRight size={17} />
           </button>
 
@@ -256,15 +459,20 @@ function App() {
             This first build uses preview avatars. Full 3D avatar customization
             is planned for later phases.
           </p>
-          <button className="ghost full" style={{ marginTop: 12 }}
-            onClick={signOut}>Back to login</button>
+
+          <button
+            className="ghost full"
+            style={{ marginTop: 12 }}
+            onClick={signOut}
+          >
+            Back to login
+          </button>
         </div>
       </main>
     );
   }
 
   const pageContent = () => {
-    // WORLD DETAIL SCREEN
     if (page === 'Worlds' && selectedWorld) {
       if (selectedWorld === 'Friendship Kingdom') {
         return (
@@ -353,10 +561,13 @@ function App() {
             <WorldCanvas />
             <div className="world-caption">
               <span>Floating island · Castle · Moving clouds</span>
-              <button className="text-button" onClick={() => {
-                setPage('Worlds');
-                setSelectedWorld('Friendship Kingdom');
-              }}>
+              <button
+                className="text-button"
+                onClick={() => {
+                  setPage('Worlds');
+                  setSelectedWorld('Friendship Kingdom');
+                }}
+              >
                 Explore <ChevronRight size={15} />
               </button>
             </div>
@@ -381,8 +592,11 @@ function App() {
     if (page === 'Worlds') {
       return (
         <>
-          <Header eyebrow="DISCOVER" title="Choose your world"
-            desc="Your portal to new adventures." />
+          <Header
+            eyebrow="DISCOVER"
+            title="Choose your world"
+            desc="Your portal to new adventures."
+          />
 
           <div className="tile-grid">
             {worlds.map(world => (
@@ -417,17 +631,24 @@ function App() {
         'Obstacle Race', 'Hide & Seek', 'Musical Chairs', 'Photo Puzzle',
         'Go-Kart Racing', 'Dance Battle', 'Cooking Challenge', 'Kingdom War'
       ];
+
       return (
         <>
-          <Header eyebrow="PLAY TOGETHER" title="Game library"
-            desc="Mini-games and adventures planned for your universe." />
+          <Header
+            eyebrow="PLAY TOGETHER"
+            title="Game library"
+            desc="Mini-games and adventures planned for your universe."
+          />
           <div className="tile-grid">
             {games.map((g, i) => (
               <article className="list-tile" key={g}>
                 <div className="mini-icon">
                   {['💗','🧩','❔','💎','🏃','🙈','🎵','📸','🏎️','💃','🍰','⚔️'][i]}
                 </div>
-                <div><b>{g}</b><small>{i === 11 ? 'Cooperative fantasy mode' : 'Game concept / next development phase'}</small></div>
+                <div>
+                  <b>{g}</b>
+                  <small>{i === 11 ? 'Cooperative fantasy mode' : 'Game concept / next development phase'}</small>
+                </div>
                 <span className="coming">PLANNED</span>
               </article>
             ))}
@@ -439,11 +660,15 @@ function App() {
     if (page === 'My House') {
       return (
         <>
-          <Header eyebrow="YOUR SPACE" title="My house"
-            desc="A cozy home you will be able to decorate and share." />
+          <Header
+            eyebrow="YOUR SPACE"
+            title="My house"
+            desc="A cozy home you will be able to decorate and share."
+          />
           <div className="feature-card">
             <div className="big-emoji">🏡</div>
-            <div><h3>Your personal home</h3>
+            <div>
+              <h3>Your personal home</h3>
               <p>Bedroom, living room, kitchen and garden. Furniture placement, decorations, house upgrades and friend visits are planned for later phases.</p>
             </div>
           </div>
@@ -454,8 +679,11 @@ function App() {
     if (page === 'Central Plaza') {
       return (
         <>
-          <Header eyebrow="MEET & HANG OUT" title="Central Plaza"
-            desc="A shared gathering place for the community." />
+          <Header
+            eyebrow="MEET & HANG OUT"
+            title="Central Plaza"
+            desc="A shared gathering place for the community."
+          />
           <div className="tile-grid">
             {[
               ['Central Fountain','⛲'],['Café & Restaurant','☕'],
@@ -465,7 +693,8 @@ function App() {
             ].map(x => (
               <article className="world-tile" key={x[0]}>
                 <div className="tile-art">{x[1]}</div>
-                <h3>{x[0]}</h3><span className="coming">PLANNED</span>
+                <h3>{x[0]}</h3>
+                <span className="coming">PLANNED</span>
               </article>
             ))}
           </div>
@@ -476,11 +705,15 @@ function App() {
     if (page === 'Friends') {
       return (
         <>
-          <Header eyebrow="YOUR PEOPLE" title="Friends & social"
-            desc="Connect with friends when online services are configured." />
+          <Header
+            eyebrow="YOUR PEOPLE"
+            title="Friends & social"
+            desc="Connect with friends when online services are configured."
+          />
           <div className="feature-card">
             <Users size={36} />
-            <div><h3>Friend system foundation</h3>
+            <div>
+              <h3>Friend system foundation</h3>
               <p>Friend codes, requests, online status, private messages, party invites, blocking and reporting require Supabase database and multiplayer services. They are not live in this frontend preview yet.</p>
             </div>
           </div>
@@ -491,8 +724,11 @@ function App() {
     if (page === 'Rewards') {
       return (
         <>
-          <Header eyebrow="EARN & COLLECT" title="Rewards"
-            desc="A fair free-to-play progression system." />
+          <Header
+            eyebrow="EARN & COLLECT"
+            title="Rewards"
+            desc="A fair free-to-play progression system."
+          />
           <div className="quick-grid">
             <div className="quick-card"><b>🟤 Bronze Coins</b><small>Common rewards</small></div>
             <div className="quick-card"><b>🟡 Gold Coins</b><small>In-game currency</small></div>
@@ -505,10 +741,15 @@ function App() {
     if (page === 'Events') {
       return (
         <>
-          <Header eyebrow="HAPPENING IN YOUR WORLD" title="Events"
-            desc="Weekly activities, seasonal celebrations and limited-time challenges." />
-          <div className="feature-card"><div className="big-emoji">🎉</div>
-            <div><h3>Weekly events</h3>
+          <Header
+            eyebrow="HAPPENING IN YOUR WORLD"
+            title="Events"
+            desc="Weekly activities, seasonal celebrations and limited-time challenges."
+          />
+          <div className="feature-card">
+            <div className="big-emoji">🎉</div>
+            <div>
+              <h3>Weekly events</h3>
               <p>Event calendar, birthday celebrations, community challenges and seasonal rewards will be connected in a later phase.</p>
             </div>
           </div>
@@ -519,10 +760,15 @@ function App() {
     if (page === 'Leaderboard') {
       return (
         <>
-          <Header eyebrow="CELEBRATE PROGRESS" title="Leaderboard"
-            desc="Showcase achievements and friendly competition." />
-          <div className="feature-card"><Trophy size={38} />
-            <div><h3>Leaderboard preview</h3>
+          <Header
+            eyebrow="CELEBRATE PROGRESS"
+            title="Leaderboard"
+            desc="Showcase achievements and friendly competition."
+          />
+          <div className="feature-card">
+            <Trophy size={38} />
+            <div>
+              <h3>Leaderboard preview</h3>
               <p>Global rankings need real player profiles and server-validated game stats.</p>
             </div>
           </div>
@@ -533,13 +779,17 @@ function App() {
     if (page === 'Pets') {
       return (
         <>
-          <Header eyebrow="YOUR LITTLE COMPANIONS" title="Pet collection"
-            desc="Adopt, care for and evolve magical pets." />
+          <Header
+            eyebrow="YOUR LITTLE COMPANIONS"
+            title="Pet collection"
+            desc="Adopt, care for and evolve magical pets."
+          />
           <div className="tile-grid">
             {['Baby Dragon','Cloud Bunny','Star Fox','Moon Cat'].map((p, i) => (
               <article className="world-tile" key={p}>
                 <div className="tile-art">{['🐉','🐰','🦊','🐈'][i]}</div>
-                <h3>{p}</h3><span className="coming">PET CONCEPT</span>
+                <h3>{p}</h3>
+                <span className="coming">PET CONCEPT</span>
               </article>
             ))}
           </div>
@@ -550,10 +800,15 @@ function App() {
     if (page === 'Creator Studio') {
       return (
         <>
-          <Header eyebrow="MAKE SOMETHING NEW" title="Creator Studio"
-            desc="Build worlds, rooms and mini-games to share with friends." />
-          <div className="feature-card"><WandSparkles size={38} />
-            <div><h3>World creation tools</h3>
+          <Header
+            eyebrow="MAKE SOMETHING NEW"
+            title="Creator Studio"
+            desc="Build worlds, rooms and mini-games to share with friends."
+          />
+          <div className="feature-card">
+            <WandSparkles size={38} />
+            <div>
+              <h3>World creation tools</h3>
               <p>World editor, publishing, permissions, moderation and creator marketplace are planned for later development.</p>
             </div>
           </div>
@@ -564,14 +819,20 @@ function App() {
     if (page === 'Profile') {
       return (
         <>
-          <Header eyebrow="YOUR IDENTITY" title="Player profile"
-            desc="Your avatar, stats, favourite worlds and achievements." />
+          <Header
+            eyebrow="YOUR IDENTITY"
+            title="Player profile"
+            desc="Your avatar, stats, favourite worlds and achievements."
+          />
           <div className="feature-card">
             <div className={`avatar ${
               gender === 'Girl' ? 'avatar-girl' :
               gender === 'Boy' ? 'avatar-boy' : 'avatar-custom'
-            }`}>{gender === 'Girl' ? '♀' : gender === 'Boy' ? '♂' : '✦'}</div>
-            <div><h3>{name || demoUser || 'New Bestie'}</h3>
+            }`}>
+              {gender === 'Girl' ? '♀' : gender === 'Boy' ? '♂' : '✦'}
+            </div>
+            <div>
+              <h3>{name || demoUser || 'New Bestie'}</h3>
               <p>Character style: {gender} · Friend Code: available after account backend setup.</p>
             </div>
           </div>
@@ -582,10 +843,15 @@ function App() {
     if (page === 'Admin') {
       return (
         <>
-          <Header eyebrow="RESTRICTED AREA" title="Owner & Admin"
-            desc="Secure management will be enabled only after backend role verification." />
-          <div className="feature-card"><Shield size={38} />
-            <div><h3>Not enabled in preview</h3>
+          <Header
+            eyebrow="RESTRICTED AREA"
+            title="Owner & Admin"
+            desc="Secure management will be enabled only after backend role verification."
+          />
+          <div className="feature-card">
+            <Shield size={38} />
+            <div>
+              <h3>Not enabled in preview</h3>
               <p>Owner/Admin permissions must be verified server-side. This screen does not grant admin rights.</p>
             </div>
           </div>
@@ -595,10 +861,15 @@ function App() {
 
     return (
       <>
-        <Header eyebrow="PREFERENCES" title="Settings"
-          desc="Your experience preferences." />
-        <div className="feature-card"><Settings size={38} />
-          <div><h3>Settings foundation</h3>
+        <Header
+          eyebrow="PREFERENCES"
+          title="Settings"
+          desc="Your experience preferences."
+        />
+        <div className="feature-card">
+          <Settings size={38} />
+          <div>
+            <h3>Settings foundation</h3>
             <p>Audio, graphics, accessibility and account settings will be expanded in later phases.</p>
           </div>
         </div>
@@ -612,8 +883,11 @@ function App() {
         <div className="side-brand">
           <div className="brand-mark"><Sparkles size={17} /></div>
           <span>BESTIE<span>VERSE</span></span>
-          <button className="mobile-close"
-            onClick={() => setMobileOpen(false)} aria-label="Close menu">
+          <button
+            className="mobile-close"
+            onClick={() => setMobileOpen(false)}
+            aria-label="Close menu"
+          >
             <X />
           </button>
         </div>
@@ -623,10 +897,13 @@ function App() {
         <nav>
           {nav.map(([label]) => {
             const Icon = icons[label] || Star;
+
             return (
-              <button key={label}
+              <button
+                key={label}
                 className={`nav-link ${page === label ? 'active' : ''}`}
-                onClick={() => choosePage(label)}>
+                onClick={() => choosePage(label)}
+              >
                 <Icon size={17} />{label}
               </button>
             );
@@ -638,8 +915,12 @@ function App() {
             <div className="mini-avatar">
               {gender === 'Boy' ? '♂' : gender === 'Girl' ? '♀' : '✦'}
             </div>
-            <div><b>{name || demoUser || 'Bestie'}</b><small>Explorer</small></div>
+            <div>
+              <b>{name || demoUser || 'Bestie'}</b>
+              <small>Explorer</small>
+            </div>
           </div>
+
           <button className="nav-link" onClick={signOut}>
             <LogOut size={17} /> Sign out
           </button>
@@ -647,15 +928,27 @@ function App() {
       </aside>
 
       {mobileOpen && (
-        <button className="scrim" onClick={() => setMobileOpen(false)}
-          aria-label="Close menu" />
+        <button
+          className="scrim"
+          onClick={() => setMobileOpen(false)}
+          aria-label="Close menu"
+        />
       )}
 
       <main className="main-area">
         <header className="topbar">
-          <button className="menu-button" onClick={() => setMobileOpen(true)}
-            aria-label="Open menu"><Menu /></button>
-          <div className="breadcrumb">BESTIEVERSE <span>/</span> {selectedWorld || page}</div>
+          <button
+            className="menu-button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+          >
+            <Menu />
+          </button>
+
+          <div className="breadcrumb">
+            BESTIEVERSE <span>/</span> {selectedWorld || page}
+          </div>
+
           <div className="top-actions">
             <span className="status-dot" />
             <span>Preview world</span>
