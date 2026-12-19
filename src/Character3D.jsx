@@ -3,22 +3,26 @@ import * as THREE from "three";
 
 export default function createCharacter3D() {
   const character = new THREE.Group();
-  const materials = {
-    skin: new THREE.MeshStandardMaterial({ color: "#f5d2bd", roughness: 0.75 }),
-    hair: new THREE.MeshStandardMaterial({ color: "#e9f3ff", roughness: 0.42, metalness: 0.12 }),
-    hairShade: new THREE.MeshStandardMaterial({ color: "#a9c7e8", roughness: 0.5 }),
-    black: new THREE.MeshStandardMaterial({ color: "#171522", roughness: 0.65 }),
-    purple: new THREE.MeshStandardMaterial({ color: "#542b91", roughness: 0.45 }),
-    purpleLight: new THREE.MeshStandardMaterial({ color: "#a46aff", emissive: "#32105e", emissiveIntensity: 0.7 }),
-    gold: new THREE.MeshStandardMaterial({ color: "#e8bd68", metalness: 0.7, roughness: 0.3 }),
-    blue: new THREE.MeshStandardMaterial({ color: "#75eaff", emissive: "#20baff", emissiveIntensity: 2 }),
-    white: new THREE.MeshStandardMaterial({ color: "#f5f4ff", roughness: 0.4 }),
-    dark: new THREE.MeshStandardMaterial({ color: "#090b17", roughness: 0.55 })
-  };
-
   const parts = {};
 
-  function mesh(geometry, material, position, parent = character) {
+  const mat = {
+    skin: new THREE.MeshStandardMaterial({ color: "#f3cbb5", roughness: 0.72 }),
+    skinLight: new THREE.MeshStandardMaterial({ color: "#ffe0cf", roughness: 0.65 }),
+    hair: new THREE.MeshStandardMaterial({ color: "#f1f7ff", roughness: 0.32, metalness: 0.16 }),
+    hairDark: new THREE.MeshStandardMaterial({ color: "#9dbbdc", roughness: 0.4 }),
+    hairLight: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.25, metalness: 0.12 }),
+    black: new THREE.MeshStandardMaterial({ color: "#11111d", roughness: 0.5 }),
+    dark: new THREE.MeshStandardMaterial({ color: "#080b16", roughness: 0.55 }),
+    purple: new THREE.MeshStandardMaterial({ color: "#482078", roughness: 0.4 }),
+    purpleLight: new THREE.MeshStandardMaterial({ color: "#a76cff", emissive: "#5420a0", emissiveIntensity: 1.1 }),
+    gold: new THREE.MeshStandardMaterial({ color: "#e8bd68", metalness: 0.75, roughness: 0.24 }),
+    blue: new THREE.MeshStandardMaterial({ color: "#5eeaff", emissive: "#13bfff", emissiveIntensity: 2.2 }),
+    eyeWhite: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.2 }),
+    eyeDark: new THREE.MeshStandardMaterial({ color: "#10213d", roughness: 0.2 }),
+    mouth: new THREE.MeshStandardMaterial({ color: "#8c4653", roughness: 0.7 })
+  };
+
+  function add(geometry, material, position, parent = character) {
     const object = new THREE.Mesh(geometry, material);
     object.position.set(...position);
     object.castShadow = true;
@@ -28,155 +32,268 @@ export default function createCharacter3D() {
   }
 
   function sphere(radius, material, position, scale = [1, 1, 1], parent = character) {
-    const object = mesh(new THREE.SphereGeometry(radius, 24, 18), material, position, parent);
+    const object = add(
+      new THREE.SphereGeometry(radius, 32, 24),
+      material,
+      position,
+      parent
+    );
     object.scale.set(...scale);
     return object;
   }
 
   function capsule(radius, length, material, position, parent = character) {
-    return mesh(new THREE.CapsuleGeometry(radius, length, 6, 12), material, position, parent);
+    return add(
+      new THREE.CapsuleGeometry(radius, length, 8, 16),
+      material,
+      position,
+      parent
+    );
   }
 
   function box(size, material, position, parent = character) {
-    return mesh(new THREE.BoxGeometry(...size), material, position, parent);
+    return add(new THREE.BoxGeometry(...size), material, position, parent);
   }
 
-  // Body and neck
-  capsule(0.13, 0.14, materials.skin, [0, 1.68, 0]);
-  parts.body = capsule(0.34, 0.55, materials.black, [0, 1.28, 0]);
-
-  // Royal jacket
-  box([0.57, 0.72, 0.16], materials.black, [0, 1.25, 0.19]);
-  box([0.18, 0.66, 0.035], materials.purple, [-0.14, 1.25, 0.29]);
-  box([0.18, 0.66, 0.035], materials.purple, [0.14, 1.25, 0.29]);
-
-  // Coat tails
-  const leftTail = box([0.22, 0.85, 0.10], materials.purple, [-0.22, 0.72, -0.01]);
-  const rightTail = box([0.22, 0.85, 0.10], materials.black, [0.22, 0.72, -0.01]);
-  leftTail.rotation.z = 0.08;
-  rightTail.rotation.z = -0.08;
-
-  // Gold jacket borders
-  box([0.035, 0.68, 0.045], materials.gold, [-0.28, 1.25, 0.25]);
-  box([0.035, 0.68, 0.045], materials.gold, [0.28, 1.25, 0.25]);
-  box([0.38, 0.035, 0.04], materials.gold, [0, 0.91, 0.27]);
-
-  // Royal buttons
-  for (let i = 0; i < 3; i++) {
-    sphere(0.035, materials.gold, [0, 1.45 - i * 0.16, 0.32]);
+  function cylinder(rt, rb, height, material, position, parent = character) {
+    return add(
+      new THREE.CylinderGeometry(rt, rb, height, 20),
+      material,
+      position,
+      parent
+    );
   }
 
-  // Collar
-  const collarL = box([0.17, 0.22, 0.08], materials.purple, [-0.12, 1.62, 0.15]);
-  const collarR = box([0.17, 0.22, 0.08], materials.purple, [0.12, 1.62, 0.15]);
+  function torus(radius, tube, material, position, parent = character) {
+    return add(
+      new THREE.TorusGeometry(radius, tube, 10, 40),
+      material,
+      position,
+      parent
+    );
+  }
+
+  // NECK
+  capsule(0.13, 0.18, mat.skin, [0, 1.73, 0]);
+
+  // BODY
+  parts.body = capsule(0.30, 0.54, mat.black, [0, 1.30, 0]);
+
+  // ROYAL JACKET
+  sphere(0.33, mat.black, [0, 1.28, 0.02], [1, 1.05, 0.65]);
+
+  box([0.20, 0.70, 0.07], mat.purple, [-0.12, 1.29, 0.24]);
+  box([0.20, 0.70, 0.07], mat.purple, [0.12, 1.29, 0.24]);
+
+  // GOLD JACKET EDGES
+  box([0.025, 0.67, 0.025], mat.gold, [-0.29, 1.29, 0.23]);
+  box([0.025, 0.67, 0.025], mat.gold, [0.29, 1.29, 0.23]);
+  box([0.39, 0.025, 0.03], mat.gold, [0, 0.94, 0.25]);
+
+  // COAT TAILS
+  const tailL = box([0.20, 0.72, 0.10], mat.purple, [-0.21, 0.75, -0.07]);
+  const tailR = box([0.20, 0.72, 0.10], mat.black, [0.21, 0.75, -0.07]);
+  tailL.rotation.z = 0.12;
+  tailR.rotation.z = -0.12;
+
+  // GOLD SHOULDER DETAILS
+  sphere(0.17, mat.purple, [-0.34, 1.52, 0], [1, 0.8, 1]);
+  sphere(0.17, mat.purple, [0.34, 1.52, 0], [1, 0.8, 1]);
+
+  sphere(0.07, mat.gold, [-0.39, 1.54, 0.12]);
+  sphere(0.07, mat.gold, [0.39, 1.54, 0.12]);
+
+  // COLLAR
+  const collarL = box([0.16, 0.22, 0.09], mat.purple, [-0.12, 1.64, 0.15]);
+  const collarR = box([0.16, 0.22, 0.09], mat.purple, [0.12, 1.64, 0.15]);
   collarL.rotation.z = -0.35;
   collarR.rotation.z = 0.35;
 
-  // Head and face
-  sphere(0.37, materials.skin, [0, 2.05, 0.015], [0.9, 1.05, 0.82]);
-
-  // Ears
-  sphere(0.085, materials.skin, [-0.34, 2.03, 0]);
-  sphere(0.085, materials.skin, [0.34, 2.03, 0]);
-
-  // Hair base
-  sphere(0.39, materials.hair, [0, 2.28, -0.045], [1.03, 0.72, 0.94]);
-
-  // Front hair fringe
-  const fringe1 = sphere(0.19, materials.hair, [-0.19, 2.25, 0.27], [0.75, 1.25, 0.65]);
-  fringe1.rotation.z = -0.35;
-  const fringe2 = sphere(0.19, materials.hair, [0.02, 2.21, 0.31], [0.65, 1.2, 0.65]);
-  fringe2.rotation.z = 0.08;
-  const fringe3 = sphere(0.18, materials.hairShade, [0.19, 2.28, 0.24], [0.7, 1.1, 0.6]);
-  fringe3.rotation.z = 0.35;
-
-  // Spiky anime hairstyle
-  for (let i = 0; i < 7; i++) {
-    const angle = (i / 7) * Math.PI * 2;
-    const spike = mesh(
-      new THREE.ConeGeometry(0.15, 0.48 + (i % 3) * 0.08, 12),
-      i % 2 === 0 ? materials.hair : materials.hairShade,
-      [Math.cos(angle) * 0.22, 2.52 + (i % 3) * 0.035, Math.sin(angle) * 0.17]
-    );
-    spike.rotation.z = Math.sin(angle) * 0.55;
-    spike.rotation.x = Math.cos(angle) * 0.45;
+  // GOLD BUTTONS
+  for (let i = 0; i < 4; i++) {
+    sphere(0.025, mat.gold, [0, 1.48 - i * 0.15, 0.315]);
   }
 
-  // Glowing anime eyes
+  // BELT
+  box([0.43, 0.10, 0.35], mat.dark, [0, 0.94, 0]);
+  box([0.12, 0.13, 0.04], mat.gold, [0, 0.94, 0.20]);
+  sphere(0.035, mat.blue, [0, 0.94, 0.23]);
+
+  // HEAD
+  const head = new THREE.Group();
+  character.add(head);
+  head.position.set(0, 2.06, 0);
+
+  sphere(0.35, mat.skin, [0, 0, 0.02], [0.91, 1.04, 0.82], head);
+
+  // CHEEKS
+  sphere(0.075, mat.skinLight, [-0.22, -0.10, 0.265], [1, 0.65, 0.4], head);
+  sphere(0.075, mat.skinLight, [0.22, -0.10, 0.265], [1, 0.65, 0.4], head);
+
+  // EARS
+  sphere(0.075, mat.skin, [-0.33, 0, 0], [0.65, 1, 0.65], head);
+  sphere(0.075, mat.skin, [0.33, 0, 0], [0.65, 1, 0.65], head);
+
+  // EYES - WHITE BASE
   for (const x of [-0.135, 0.135]) {
-    sphere(0.068, materials.dark, [x, 2.04, 0.318], [1, 1.15, 0.5]);
-    sphere(0.047, materials.blue, [x, 2.04, 0.35], [0.8, 1.15, 0.45]);
-    sphere(0.018, materials.white, [x - 0.012, 2.065, 0.37]);
+    const eye = sphere(0.075, mat.eyeWhite, [x, -0.015, 0.295], [0.90, 1.15, 0.42], head);
+    eye.rotation.z = x < 0 ? 0.10 : -0.10;
+
+    sphere(0.050, mat.eyeDark, [x, -0.018, 0.328], [0.78, 1.10, 0.48], head);
+    sphere(0.037, mat.blue, [x, -0.018, 0.346], [0.80, 1.10, 0.48], head);
+    sphere(0.015, mat.dark, [x, -0.018, 0.362], [0.85, 1.10, 0.4], head);
+    sphere(0.015, mat.eyeWhite, [x - 0.012, 0.006, 0.375], [1, 1, 0.5], head);
   }
 
-  // Eyebrows
-  const browL = box([0.14, 0.025, 0.025], materials.hairShade, [-0.14, 2.15, 0.31]);
-  const browR = box([0.14, 0.025, 0.025], materials.hairShade, [0.14, 2.15, 0.31]);
+  // EYEBROWS
+  const browL = box([0.13, 0.025, 0.025], mat.hairDark, [-0.14, 0.105, 0.30], head);
+  const browR = box([0.13, 0.025, 0.025], mat.hairDark, [0.14, 0.105, 0.30], head);
   browL.rotation.z = 0.12;
   browR.rotation.z = -0.12;
 
-  // Nose and mouth
-  sphere(0.035, materials.skin, [0, 1.97, 0.34], [0.7, 0.7, 0.6]);
-  const mouth = box([0.09, 0.012, 0.012], materials.dark, [0, 1.91, 0.33]);
+  // NOSE
+  sphere(0.025, mat.skinLight, [0, -0.105, 0.32], [0.75, 0.9, 0.6], head);
 
-  // Shoulders
-  sphere(0.19, materials.purple, [-0.37, 1.52, 0], [1, 0.85, 1]);
-  sphere(0.19, materials.purple, [0.37, 1.52, 0], [1, 0.85, 1]);
-  sphere(0.08, materials.gold, [-0.39, 1.55, 0.13]);
-  sphere(0.08, materials.gold, [0.39, 1.55, 0.13]);
+  // MOUTH
+  const mouth = box([0.075, 0.012, 0.012], mat.mouth, [0, -0.18, 0.322], head);
 
-  // Arms
+  // HAIR BASE
+  sphere(0.375, mat.hair, [0, 0.19, -0.035], [1.04, 0.72, 0.98], head);
+
+  // HAIR FRONT FRINGE
+  const fringePositions = [
+    [-0.22, 0.13, 0.255, -0.35],
+    [-0.08, 0.08, 0.30, -0.12],
+    [0.08, 0.11, 0.29, 0.15],
+    [0.22, 0.15, 0.24, 0.38]
+  ];
+
+  fringePositions.forEach((p, i) => {
+    const fringe = sphere(
+      0.16,
+      i === 2 ? mat.hairDark : mat.hair,
+      [p[0], p[1], p[2]],
+      [0.72, 1.35, 0.58],
+      head
+    );
+    fringe.rotation.z = p[3];
+  });
+
+  // SPIKY ANIME HAIR
+  const spikePositions = [
+    [-0.27, 0.38, -0.02, -0.55, -0.2],
+    [-0.13, 0.48, -0.02, -0.30, -0.1],
+    [0.02, 0.50, -0.02, 0.05, 0],
+    [0.18, 0.45, -0.03, 0.40, 0.1],
+    [0.30, 0.35, -0.02, 0.65, 0.2],
+    [-0.34, 0.22, -0.03, -0.85, 0.1],
+    [0.35, 0.22, -0.03, 0.85, -0.1],
+    [-0.19, 0.31, -0.20, -0.45, 0.45],
+    [0.16, 0.32, -0.20, 0.40, -0.45]
+  ];
+
+  spikePositions.forEach((p, i) => {
+    const spike = add(
+      new THREE.ConeGeometry(0.115, 0.43 + (i % 3) * 0.07, 16),
+      i % 3 === 0 ? mat.hairDark : mat.hair,
+      [p[0], p[1], p[2]],
+      head
+    );
+    spike.rotation.z = p[3];
+    spike.rotation.x = p[4];
+  });
+
+  // SIDE HAIR LOCKS
+  const lockL = sphere(0.12, mat.hair, [-0.29, -0.04, 0.08], [0.7, 1.8, 0.7], head);
+  const lockR = sphere(0.12, mat.hair, [0.29, -0.04, 0.08], [0.7, 1.8, 0.7], head);
+  lockL.rotation.z = -0.16;
+  lockR.rotation.z = 0.16;
+
+  // ARMS
   parts.leftArm = new THREE.Group();
   parts.rightArm = new THREE.Group();
   character.add(parts.leftArm, parts.rightArm);
-  parts.leftArm.position.set(-0.43, 1.42, 0);
-  parts.rightArm.position.set(0.43, 1.42, 0);
 
-  capsule(0.105, 0.48, materials.black, [0, -0.28, 0], parts.leftArm);
-  capsule(0.105, 0.48, materials.black, [0, -0.28, 0], parts.rightArm);
-  sphere(0.12, materials.dark, [0, -0.58, 0.02], [1, 0.9, 0.9], parts.leftArm);
-  sphere(0.12, materials.dark, [0, -0.58, 0.02], [1, 0.9, 0.9], parts.rightArm);
+  parts.leftArm.position.set(-0.40, 1.45, 0);
+  parts.rightArm.position.set(0.40, 1.45, 0);
 
-  // Gold wrist bands
-  const wristL = mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 20), materials.gold, [0, -0.48, 0], parts.leftArm);
-  const wristR = mesh(new THREE.TorusGeometry(0.105, 0.018, 8, 20), materials.gold, [0, -0.48, 0], parts.rightArm);
-  wristL.rotation.x = Math.PI / 2;
-  wristR.rotation.x = Math.PI / 2;
+  for (const arm of [parts.leftArm, parts.rightArm]) {
+    capsule(0.105, 0.45, mat.black, [0, -0.25, 0], arm);
+    sphere(0.105, mat.purple, [0, -0.06, 0], [1, 1.1, 1], arm);
 
-  // Legs
+    // HAND PALM
+    sphere(0.105, mat.skin, [0, -0.54, 0.025], [0.9, 1, 0.7], arm);
+
+    // FINGERS
+    for (let i = 0; i < 4; i++) {
+      const finger = capsule(
+        0.023,
+        0.075,
+        mat.skin,
+        [-0.06 + i * 0.04, -0.63, 0.04],
+        arm
+      );
+      finger.rotation.z = (i - 1.5) * 0.08;
+    }
+
+    // GOLD WRIST BAND
+    const band = torus(0.105, 0.018, mat.gold, [0, -0.47, 0], arm);
+    band.rotation.x = Math.PI / 2;
+  }
+
+  // LEGS
   parts.leftLeg = new THREE.Group();
   parts.rightLeg = new THREE.Group();
   character.add(parts.leftLeg, parts.rightLeg);
-  parts.leftLeg.position.set(-0.17, 0.69, 0);
-  parts.rightLeg.position.set(0.17, 0.69, 0);
 
-  capsule(0.13, 0.58, materials.dark, [0, -0.28, 0], parts.leftLeg);
-  capsule(0.13, 0.58, materials.dark, [0, -0.28, 0], parts.rightLeg);
+  parts.leftLeg.position.set(-0.16, 0.72, 0);
+  parts.rightLeg.position.set(0.16, 0.72, 0);
 
-  // Boots
-  sphere(0.17, materials.black, [0, -0.59, 0.075], [1, 0.65, 1.35], parts.leftLeg);
-  sphere(0.17, materials.black, [0, -0.59, 0.075], [1, 0.65, 1.35], parts.rightLeg);
-  box([0.19, 0.035, 0.025], materials.gold, [0, -0.53, 0.19], parts.leftLeg);
-  box([0.19, 0.035, 0.025], materials.gold, [0, -0.53, 0.19], parts.rightLeg);
+  for (const leg of [parts.leftLeg, parts.rightLeg]) {
+    capsule(0.12, 0.48, mat.dark, [0, -0.25, 0], leg);
 
-  // Magical chest emblem
-  const emblem = mesh(new THREE.OctahedronGeometry(0.095, 1), materials.blue, [0, 1.38, 0.34]);
-  emblem.rotation.z = Math.PI / 4;
+    // BOOTS
+    sphere(0.15, mat.black, [0, -0.53, 0.08], [1.05, 0.68, 1.45], leg);
+    box([0.18, 0.035, 0.025], mat.gold, [0, -0.49, 0.19], leg);
 
-  // Royal belt
-  box([0.4, 0.09, 0.36], materials.dark, [0, 0.91, 0]);
-  box([0.10, 0.12, 0.045], materials.gold, [0, 0.91, 0.21]);
+    // BOOT TOP DETAIL
+    torus(0.115, 0.012, mat.gold, [0, -0.40, 0], leg);
+  }
 
-  // Magical aura ring
-  const aura = mesh(
-    new THREE.TorusGeometry(0.65, 0.012, 8, 64),
-    materials.purpleLight,
-    [0, 0.08, 0]
+  // CHEST EMBLEM
+  const emblemGroup = new THREE.Group();
+  character.add(emblemGroup);
+  emblemGroup.position.set(0, 1.40, 0.31);
+
+  const emblem = add(
+    new THREE.OctahedronGeometry(0.09, 1),
+    mat.blue,
+    [0, 0, 0],
+    emblemGroup
   );
+
+  torus(0.13, 0.012, mat.gold, [0, 0, 0.005], emblemGroup);
+
+  // ROYAL SHOULDER CHAINS
+  const chainL = torus(0.10, 0.012, mat.gold, [-0.34, 1.48, 0.14]);
+  const chainR = torus(0.10, 0.012, mat.gold, [0.34, 1.48, 0.14]);
+
+  // MAGIC AURA
+  const aura = torus(0.65, 0.014, mat.purpleLight, [0, 0.08, 0]);
   aura.rotation.x = Math.PI / 2;
 
-  // Scale for lobby
-  character.scale.setScalar(1);
+  // FLOATING MAGIC PARTICLES
+  const particles = [];
+  for (let i = 0; i < 14; i++) {
+    const particle = sphere(
+      0.025 + (i % 3) * 0.008,
+      i % 2 === 0 ? mat.blue : mat.purpleLight,
+      [0, 0, 0]
+    );
+    particles.push(particle);
+  }
+
+  // ANIMATION
   let movement = "idle";
 
   function setMovement(action) {
@@ -185,36 +302,69 @@ export default function createCharacter3D() {
 
   function update(time, delta = 0.016) {
     const moving = movement === "walk" || movement === "run";
-    const speed = movement === "run" ? 12 : 7;
+    const running = movement === "run";
+    const speed = running ? 12 : 7;
 
     if (moving) {
-      parts.leftArm.rotation.x = Math.sin(time * speed) * 0.55;
-      parts.rightArm.rotation.x = -Math.sin(time * speed) * 0.55;
-      parts.leftLeg.rotation.x = -Math.sin(time * speed) * 0.45;
-      parts.rightLeg.rotation.x = Math.sin(time * speed) * 0.45;
+      const swing = Math.sin(time * speed);
+
+      parts.leftArm.rotation.x = swing * 0.60;
+      parts.rightArm.rotation.x = -swing * 0.60;
+
+      parts.leftLeg.rotation.x = -swing * 0.48;
+      parts.rightLeg.rotation.x = swing * 0.48;
+
+      character.position.y = Math.abs(Math.sin(time * speed * 2)) * 0.07;
     } else {
       parts.leftArm.rotation.x = Math.sin(time * 1.5) * 0.035;
       parts.rightArm.rotation.x = -Math.sin(time * 1.5) * 0.035;
+
       parts.leftLeg.rotation.x = 0;
       parts.rightLeg.rotation.x = 0;
+
+      character.position.y = movement === "jump"
+        ? Math.abs(Math.sin(time * 5)) * 1.5
+        : Math.sin(time * 1.8) * 0.025;
     }
 
-    character.position.y = movement === "jump"
-      ? Math.abs(Math.sin(time * 5)) * 1.5
-      : Math.sin(time * 1.8) * 0.025;
+    // BODY AND HEAD IDLE MOTION
+    parts.body.rotation.z = Math.sin(time * 1.2) * 0.012;
+    head.rotation.y = Math.sin(time * 0.8) * 0.025;
+    head.rotation.x = Math.sin(time * 1.1) * 0.012;
 
     character.rotation.y = Math.sin(time * 0.35) * 0.035;
+
+    // MAGIC EFFECTS
     aura.rotation.z = time * 0.35;
     aura.material.opacity = 0.65 + Math.sin(time * 2) * 0.2;
     aura.material.transparent = true;
+
     emblem.rotation.y = time * 0.8;
+    emblem.rotation.x = Math.sin(time * 1.5) * 0.12;
+
+    particles.forEach((particle, i) => {
+      const angle = time * 0.5 + (i / particles.length) * Math.PI * 2;
+      const radius = 0.72 + Math.sin(time * 2 + i) * 0.08;
+
+      particle.position.set(
+        Math.cos(angle) * radius,
+        0.25 + ((time * 0.35 + i * 0.19) % 1.8),
+        Math.sin(angle) * radius
+      );
+
+      particle.material.opacity = 0.45 + Math.sin(time * 3 + i) * 0.35;
+      particle.material.transparent = true;
+    });
   }
 
   function dispose() {
     character.traverse((object) => {
-      if (object.isMesh) object.geometry.dispose();
+      if (object.isMesh) {
+        object.geometry.dispose();
+      }
     });
-    Object.values(materials).forEach((material) => material.dispose());
+
+    Object.values(mat).forEach((material) => material.dispose());
   }
 
   return {
