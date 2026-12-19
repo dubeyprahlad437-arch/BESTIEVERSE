@@ -132,7 +132,7 @@ function WorldCanvas() {
     ];
 
     function addHill(x, z, sx, sy, sz, material) {
-      const hill = addSphere(
+      addSphere(
         scene, 1, material,
         x, sy * 0.42 - 1,
         z, sx, sy, sz
@@ -181,7 +181,6 @@ function WorldCanvas() {
     addBox(castle, 25, 15, 15, stoneMat, 0, 7.5, 0);
     addBox(castle, 18, 8, 13, stoneMat, 0, 18.5, -1);
 
-    // Main roof
     const roof = new THREE.Mesh(
       new THREE.ConeGeometry(12, 9, 4),
       roofMat
@@ -191,11 +190,10 @@ function WorldCanvas() {
     roof.castShadow = true;
     castle.add(roof);
 
-    // Roof golden detail
     addCylinder(castle, 0.12, 0.12, 3, goldMat, 0, 32, -1, 8);
     addSphere(castle, 0.45, goldMat, 0, 33.6, -1);
 
-    // Entrance
+    // ENTRANCE
     addBox(castle, 4.6, 6, 0.8, woodMat, 0, 3, 7.65);
 
     const arch = new THREE.Mesh(
@@ -205,7 +203,7 @@ function WorldCanvas() {
     arch.position.set(0, 5.9, 8.1);
     castle.add(arch);
 
-    // Windows
+    // WINDOWS
     for (const x of [-9, -5, 5, 9]) {
       for (const y of [5, 11]) {
         addBox(castle, 1.6, 2.5, 0.3, glassMat, x, y, 7.66);
@@ -214,7 +212,7 @@ function WorldCanvas() {
       }
     }
 
-    // Tower details
+    // TOWER DETAILS
     for (const [x, z] of [
       [-14, -9], [14, -9], [-14, 9], [14, 9]
     ]) {
@@ -241,7 +239,6 @@ function WorldCanvas() {
       flag.position.set(x + 1.2, 30, z);
       castle.add(flag);
 
-      // Battlements
       for (let i = 0; i < 5; i++) {
         addBox(
           castle, 0.65, 1.25, 0.8,
@@ -252,7 +249,7 @@ function WorldCanvas() {
       }
     }
 
-    // Courtyard
+    // COURTYARD
     const courtyard = new THREE.Mesh(
       new THREE.BoxGeometry(43, 0.3, 24),
       stoneMat
@@ -272,7 +269,6 @@ function WorldCanvas() {
     path.position.set(0, 0.01, 17);
     scene.add(path);
 
-    // Path borders
     for (const side of [-1, 1]) {
       const border = new THREE.Mesh(
         new THREE.PlaneGeometry(1, 75),
@@ -537,14 +533,16 @@ function WorldCanvas() {
     const character = createCharacter3D();
 
     character.group.position.set(0, 0, 7);
-    character.group.scale.setScalar(1.65);
+
+    // INCREASED CHARACTER SIZE
+    character.group.scale.setScalar(2.05);
+
     character.group.rotation.y = Math.PI;
 
     scene.add(character.group);
     character.setMovement('idle');
 
-    // CHARACTER NEVER MOVES IN LOBBY
-    // No WASD or jump controls are registered here.
+    // NO WASD OR JUMP CONTROLS IN LOBBY
 
     // RESPONSIVE CAMERA
     function resize() {
@@ -554,15 +552,15 @@ function WorldCanvas() {
       camera.aspect = width / height;
 
       if (width < 620) {
-        camera.position.set(0, 7, 25);
+        camera.position.set(0, 7.5, 26);
         camera.fov = 48;
       } else {
-        camera.position.set(0, 6.5, 22);
+        camera.position.set(0, 7, 24);
         camera.fov = 46;
       }
 
       camera.updateProjectionMatrix();
-      camera.lookAt(0, 3.2, -7);
+      camera.lookAt(0, 3.5, -7);
       renderer.setSize(width, height, false);
     }
 
@@ -581,7 +579,6 @@ function WorldCanvas() {
       const delta = Math.min(clock.getDelta(), 0.05);
       const time = clock.elapsedTime;
 
-      // Keep character stationary with idle animation
       character.setMovement('idle');
       character.update(time, delta);
 
