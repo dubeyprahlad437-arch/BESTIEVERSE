@@ -2,6 +2,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from './supabase';
 import WorldCanvas from './WorldCanvas.jsx';
+import Lobby from './Lobby.jsx';
+
 import {
   Sparkles, Home, Globe2, Gamepad2, Users, UserRound, Gift,
   Settings, Menu, X, Star, Trophy, PawPrint, Shield,
@@ -11,6 +13,7 @@ import {
 const PROFILE_KEY = 'bestieverse_player_profile';
 
 const nav = [
+  ['Lobby', 'lobby'],
   ['Home', 'home'],
   ['Worlds', 'worlds'],
   ['Games', 'games'],
@@ -28,6 +31,7 @@ const nav = [
 ];
 
 const icons = {
+  Lobby: Sparkles,
   Home,
   Worlds: Globe2,
   Games: Gamepad2,
@@ -84,7 +88,7 @@ function Header({ eyebrow, title, desc }) {
 function App() {
   const [authLoading, setAuthLoading] = useState(true);
 
-  const [page, setPage] = useState('Home');
+  const [page, setPage] = useState('Lobby');
   const [selectedWorld, setSelectedWorld] = useState('');
   const [gender, setGender] = useState('');
   const [name, setName] = useState('');
@@ -96,7 +100,7 @@ function App() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  // Restore login and player profile when the app opens.
+  // Restore login and player profile.
   useEffect(() => {
     let mounted = true;
 
@@ -224,6 +228,7 @@ function App() {
       setCharacterConfirmed(false);
     }
 
+    setPage('Lobby');
     setNotice('Login successful! Welcome back.');
   };
 
@@ -307,7 +312,7 @@ function App() {
     setName(finalName);
     setNotice(`Welcome, ${finalName}!`);
     setCharacterConfirmed(true);
-    setPage('Home');
+    setPage('Lobby');
   };
 
   const signOut = async () => {
@@ -327,7 +332,7 @@ function App() {
     setGender('');
     setName('');
     setDemoUser('');
-    setPage('Home');
+    setPage('Lobby');
     setSelectedWorld('');
     setMobileOpen(false);
     setEmail('');
@@ -473,6 +478,16 @@ function App() {
   }
 
   const pageContent = () => {
+    if (page === 'Lobby') {
+      return (
+        <Lobby
+          name={name || demoUser || 'Bestie'}
+          gender={gender || 'Custom'}
+          onNavigate={choosePage}
+        />
+      );
+    }
+
     if (page === 'Worlds' && selectedWorld) {
       if (selectedWorld === 'Friendship Kingdom') {
         return (
