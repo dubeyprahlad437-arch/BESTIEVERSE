@@ -1,4 +1,5 @@
 ```jsx
+export default function WorldCanvas() {
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import createCharacter3D from './Character3D';
@@ -731,5 +732,6 @@ export default function WorldCanvas() {
       aria-label="BESTIEVERSE Realistic Fantasy Kingdom"
     />
   );
+}
 }
 ```
