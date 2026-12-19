@@ -1,279 +1,490 @@
 
 import { useState } from 'react';
 import {
-  Users, MessageCircle, UserPlus, Settings, Gift, Swords,
-  Globe2, Gamepad2, Check, Play, Crown, Sparkles, Send,
-  Volume2, VolumeX, Shield, Zap
+  Users, MessageCircle, UserPlus, Settings, Gift, Globe2,
+  Gamepad2, Check, Play, Crown, Sparkles, Send, Volume2,
+  VolumeX, Shield, Zap, X, Swords, Map, WandSparkles
 } from 'lucide-react';
 import WorldCanvas from './WorldCanvas.jsx';
 
 export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }) {
   const [ready, setReady] = useState(false);
   const [chatText, setChatText] = useState('');
-  const [messages, setMessages] = useState([
-    { user: 'System', text: 'Welcome to BESTIEVERSE Lobby! ✨' }
-  ]);
+  const [chatOpen, setChatOpen] = useState(false);
   const [soundOn, setSoundOn] = useState(false);
+  const [messages, setMessages] = useState([
+    { user: 'System', text: 'Welcome to Friendship Kingdom! ✨' }
+  ]);
 
   const playerName = name || 'Bestie';
 
-  const sendMessage = (event) => {
-    event.preventDefault();
+  const sendMessage = (e) => {
+    e.preventDefault();
     if (!chatText.trim()) return;
-    setMessages((old) => [...old, { user: playerName, text: chatText.trim() }]);
+    setMessages(old => [...old, { user: playerName, text: chatText.trim() }]);
     setChatText('');
   };
 
-  const panel = {
-    background: 'rgba(18, 13, 35, 0.82)',
-    border: '1px solid rgba(210, 175, 255, 0.22)',
-    borderRadius: 18,
-    backdropFilter: 'blur(14px)',
-    boxShadow: '0 12px 40px rgba(0,0,0,.25)'
+  const glass = {
+    background: 'rgba(15,19, thirty, .76)'.replace('thirty', '30'),
+    backgroundColor: 'rgba(12,17,29,.76)',
+    border: '1px solid rgba(255,255,255,.17)',
+    backdropFilter: 'blur(15px)',
+    WebkitBackdropFilter: 'blur(15px)',
+    borderRadius: 16,
+    color: '#fff',
+    boxShadow: '0 10px 35px rgba(0,0,0,.25)'
   };
 
-  const smallButton = {
-    border: '1px solid rgba(218,190,255,.25)',
-    background: 'rgba(255,255,255,.08)',
-    color: '#f5eaff',
+  const navButton = {
+    border: '1px solid rgba(255,255,255,.17)',
+    background: 'rgba(255,255,255,.09)',
+    color: '#fff',
     borderRadius: 12,
     padding: '10px 13px',
     display: 'flex',
     alignItems: 'center',
-    gap: 8,
+    gap: 9,
     cursor: 'pointer',
-    fontWeight: 700
+    fontWeight: 700,
+    width: '100%',
+    textAlign: 'left'
   };
 
   return (
-    <div style={{
-      minHeight: 'calc(100vh - 70px)',
-      margin: -24,
-      padding: 18,
-      color: '#fff',
-      background: 'radial-gradient(ellipse at 50% 20%, #49306e 0%, #1b1534 48%, #100d1e 100%)',
-      position: 'relative',
-      overflow: 'hidden'
-    }}>
+    <main className="bv-world-lobby">
       <style>{`
-        .bv-lobby-grid { display:grid; grid-template-columns:230px minmax(0,1fr) 270px; gap:14px; }
-        .bv-lobby-world { position:relative; min-height:480px; overflow:hidden; border-radius:20px; border:1px solid rgba(220,190,255,.25); background:linear-gradient(180deg,#33204e,#17132d); }
-        .bv-lobby-world canvas { display:block; width:100%; height:100%; }
-        .bv-lobby-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-        .bv-lobby-action { min-height:72px; border-radius:14px; border:1px solid rgba(218,190,255,.2); background:rgba(255,255,255,.07); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:7px; font-weight:700; }
-        .bv-lobby-action:hover { background:rgba(190,140,255,.2); transform:translateY(-2px); }
-        .bv-lobby-ready { border:0; border-radius:14px; padding:14px 24px; color:#160e28; background:linear-gradient(100deg,#f5c6ff,#c6a5ff); font-weight:900; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px; }
-        .bv-lobby-chat { height:180px; overflow:auto; display:flex; flex-direction:column; gap:8px; padding:10px 0; }
-        .bv-lobby-message { padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.07); font-size:12px; overflow-wrap:anywhere; }
-        .bv-lobby-input { width:100%; min-width:0; box-sizing:border-box; background:rgba(255,255,255,.08); border:1px solid rgba(218,190,255,.25); border-radius:10px; padding:10px; color:white; outline:none; }
-        @media(max-width:1050px) { .bv-lobby-grid { grid-template-columns:190px minmax(0,1fr); } .bv-lobby-right { grid-column:1/-1; } }
-        @media(max-width:650px) { .bv-lobby-grid { grid-template-columns:1fr; } .bv-lobby-world { min-height:330px; } .bv-lobby-actions { grid-template-columns:repeat(2,minmax(0,1fr)); } .bv-lobby-left,.bv-lobby-right { grid-column:auto; } }
+        .bv-world-lobby {
+          position:relative;
+          width:calc(100% + 48px);
+          min-height:100vh;
+          margin:-24px;
+          overflow:hidden;
+          color:#fff;
+          background:#101c27;
+          isolation:isolate;
+        }
+        .bv-world-scene {
+          position:absolute;
+          inset:0;
+          z-index:0;
+          overflow:hidden;
+          background:linear-gradient(#19364c,#527d78 65%,#263f32);
+        }
+        .bv-world-scene canvas {
+          display:block;
+          width:100%;
+          height:100%;
+        }
+        .bv-world-shade {
+          position:absolute;
+          inset:0;
+          z-index:1;
+          pointer-events:none;
+          background:linear-gradient(180deg,rgba(5,12,22,.48),transparent 30%,transparent 65%,rgba(5,12,22,.66));
+        }
+        .bv-topbar {
+          position:absolute;
+          z-index:4;
+          top:18px;
+          left:22px;
+          right:22px;
+          display:flex;
+          justify-content:space-between;
+          align-items:center;
+          gap:12px;
+          pointer-events:none;
+        }
+        .bv-topbar > * { pointer-events:auto; }
+        .bv-brand {
+          font-size:clamp(19px,3vw,27px);
+          font-weight:1000;
+          letter-spacing:2px;
+          text-shadow:0 3px 12px #000;
+        }
+        .bv-brand span { color:#b8e7ff; }
+        .bv-glass {
+          background:rgba(9,18,29,.76);
+          border:1px solid rgba(255,255,255,.19);
+          backdrop-filter:blur(15px);
+          -webkit-backdrop-filter:blur(15px);
+          border-radius:16px;
+          box-shadow:0 10px 35px rgba(0,0,0,.25);
+        }
+        .bv-left-panel {
+          position:absolute;
+          z-index:3;
+          top:105px;
+          left:20px;
+          width:220px;
+          padding:15px;
+        }
+        .bv-right-panel {
+          position:absolute;
+          z-index:3;
+          top:105px;
+          right:20px;
+          width:230px;
+          padding:15px;
+        }
+        .bv-player-avatar {
+          width:68px;
+          height:68px;
+          border-radius:50%;
+          display:grid;
+          place-items:center;
+          margin:0 auto 9px;
+          font-size:31px;
+          background:linear-gradient(135deg,#d9f4ff,#8c9fe0);
+          border:3px solid #e6f5ff;
+          box-shadow:0 0 25px #a9dfff66;
+        }
+        .bv-menu-button {
+          border:1px solid rgba(255,255,255,.13);
+          background:rgba(255,255,255,.07);
+          color:white;
+          padding:10px;
+          border-radius:11px;
+          display:flex;
+          gap:9px;
+          align-items:center;
+          width:100%;
+          cursor:pointer;
+          font-weight:700;
+          margin-top:7px;
+          text-align:left;
+        }
+        .bv-menu-button:hover {
+          background:rgba(164,216,255,.19);
+        }
+        .bv-friend-row {
+          display:flex;
+          align-items:center;
+          gap:9px;
+          margin-top:10px;
+          padding:9px;
+          border-radius:11px;
+          background:rgba(255,255,255,.07);
+        }
+        .bv-bottom-area {
+          position:absolute;
+          z-index:4;
+          bottom:22px;
+          left:50%;
+          transform:translateX(-50%);
+          width:min(620px,calc(100% - 30px));
+          text-align:center;
+        }
+        .bv-bottom-actions {
+          display:grid;
+          grid-template-columns:repeat(4,minmax(0,1fr));
+          gap:9px;
+          margin-top:12px;
+        }
+        .bv-action {
+          min-height:66px;
+          border:1px solid rgba(255,255,255,.23);
+          border-radius:14px;
+          color:#fff;
+          background:rgba(9,18,29,.8);
+          backdrop-filter:blur(12px);
+          cursor:pointer;
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          justify-content:center;
+          gap:5px;
+          font-size:11px;
+          font-weight:800;
+          transition:.2s;
+        }
+        .bv-action:hover {
+          background:rgba(95,151,191,.65);
+          transform:translateY(-3px);
+        }
+        .bv-play {
+          border:1px solid #e5f7ff;
+          color:#102331;
+          background:linear-gradient(110deg,#e4f8ff,#9ed5ee);
+          padding:12px 26px;
+          border-radius:13px;
+          font-size:15px;
+          font-weight:1000;
+          cursor:pointer;
+          box-shadow:0 5px 24px #a8e4ff55;
+        }
+        .bv-chat-window {
+          position:absolute;
+          z-index:7;
+          right:20px;
+          bottom:105px;
+          width:min(320px,calc(100% - 40px));
+          padding:14px;
+        }
+        .bv-chat-messages {
+          height:150px;
+          overflow:auto;
+          display:flex;
+          flex-direction:column;
+          gap:8px;
+          padding:10px 0;
+        }
+        .bv-chat-message {
+          padding:8px;
+          background:rgba(255,255,255,.08);
+          border-radius:9px;
+          font-size:12px;
+          overflow-wrap:anywhere;
+        }
+        .bv-chat-input {
+          width:100%;
+          min-width:0;
+          box-sizing:border-box;
+          padding:10px;
+          border:1px solid #ffffff35;
+          border-radius:9px;
+          background:#ffffff12;
+          color:white;
+          outline:none;
+        }
+        .bv-chat-input::placeholder { color:#c5d3df; }
+        .bv-mobile-menu { display:none; }
+        @media(max-width:850px) {
+          .bv-left-panel { width:185px; left:12px; }
+          .bv-right-panel { width:190px; right:12px; }
+        }
+        @media(max-width:620px) {
+          .bv-world-lobby {
+            width:calc(100% + 32px);
+            margin:-16px;
+            min-height:100vh;
+            min-height:100dvh;
+          }
+          .bv-topbar { top:10px; left:10px; right:10px; }
+          .bv-left-panel {
+            top:68px;
+            left:10px;
+            width:auto;
+            padding:9px;
+          }
+          .bv-left-panel .bv-profile-extra { display:none; }
+          .bv-player-avatar {
+            width:42px;
+            height:42px;
+            font-size:21px;
+            margin-bottom:4px;
+          }
+          .bv-left-panel .bv-menu-button { display:none; }
+          .bv-right-panel { display:none; }
+          .bv-bottom-area { bottom:12px; width:calc(100% - 20px); }
+          .bv-bottom-actions { gap:6px; }
+          .bv-action { min-height:57px; font-size:10px; }
+          .bv-play { padding:10px 22px; }
+          .bv-chat-window { right:10px; bottom:95px; }
+          .bv-mobile-menu { display:flex; }
+        }
+        @media(max-height:600px) and (max-width:900px) {
+          .bv-left-panel { top:65px; }
+          .bv-bottom-area { bottom:8px; }
+          .bv-action { min-height:48px; }
+        }
       `}</style>
 
-      <div style={{
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        gap: 12, flexWrap: 'wrap', marginBottom: 16
-      }}>
-        <div>
-          <div style={{ color: '#d9b8ff', fontSize: 11, letterSpacing: 3, fontWeight: 900 }}>
-            <Sparkles size={13} style={{ verticalAlign: 'middle' }} /> THE INFINITE WORLD OF FRIENDSHIP
-          </div>
-          <h1 style={{ margin: '5px 0 0', fontSize: 'clamp(23px,4vw,34px)', letterSpacing: 1 }}>
-            BESTIE<span style={{ color: '#d6aaff' }}>VERSE</span>
-          </h1>
-          <div style={{ color: '#c9b8df', fontSize: 12 }}>Multiplayer Lobby · Friendship Kingdom</div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ ...smallButton, cursor: 'default' }}>
-            <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#70edb0' }} />
-            Lobby Preview
-          </span>
-          <button style={smallButton} onClick={() => setSoundOn(!soundOn)} title="Sound toggle">
-            {soundOn ? <Volume2 size={17} /> : <VolumeX size={17} />}
-          </button>
-          <button style={smallButton} onClick={() => onNavigate?.('Settings')}>
-            <Settings size={17} />
-          </button>
-        </div>
+      {/* 3D WORLD BACKGROUND */}
+      <div className="bv-world-scene">
+        <WorldCanvas />
       </div>
+      <div className="bv-world-shade" />
 
-      <div className="bv-lobby-grid">
-        {/* LEFT: PLAYER PROFILE */}
-        <aside className="bv-lobby-left" style={{ ...panel, padding: 15 }}>
-          <div style={{ textAlign: 'center', padding: '10px 0 16px' }}>
-            <div style={{
-              width: 76, height: 76, borderRadius: '50%', margin: '0 auto 10px',
-              display: 'grid', placeItems: 'center', fontSize: 34,
-              background: 'linear-gradient(135deg,#e8bdff,#7861b8)',
-              border: '3px solid #e4c7ff', boxShadow: '0 0 25px #bd8cff66'
-            }}>
-              {gender === 'Boy' ? '♂️' : gender === 'Girl' ? '♀️' : '✨'}
-            </div>
-            <div style={{ fontSize: 18, fontWeight: 900 }}>{playerName}</div>
-            <div style={{ color: '#cbb4e8', fontSize: 11, marginTop: 4 }}> <Crown size={12} style={{ verticalAlign: 'middle' }} /> Explorer · Level 1</div>
+      {/* TOP BAR */}
+      <header className="bv-topbar">
+        <div>
+          <div className="bv-brand">BESTIE<span>VERSE</span></div>
+          <div style={{fontSize:10,letterSpacing:2,color:'#e0efff',textShadow:'0 2px 8px #000'}}>
+            THE FRIENDSHIP KINGDOM
           </div>
+        </div>
 
-          <div style={{ ...panel, padding: 12, background: 'rgba(255,255,255,.045)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12 }}>
-              <b><Zap size={13} style={{ verticalAlign: 'middle', color: '#e6c1ff' }} /> XP Progress</b>
-              <span>0 / 100</span>
-            </div>
-            <div style={{ height: 7, borderRadius: 20, background: '#ffffff20', marginTop: 9 }}>
-              <div style={{ width: '5%', height: '100%', borderRadius: 20, background: '#d4a7ff' }} />
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 14, fontSize: 12 }}>
-              <span>🟤 0 Coins</span><span>💎 0 Gems</span>
-            </div>
+        <div style={{display:'flex',gap:8,alignItems:'center'}}>
+          <span className="bv-glass" style={{padding:'9px 12px',fontSize:11}}>
+            <span style={{color:'#75efb3'}}>●</span> ONLINE
+          </span>
+          <button className="bv-menu-button" style={{width:'auto',margin:0}} onClick={() => setSoundOn(!soundOn)} title="Sound">
+            {soundOn ? <Volume2 size={17}/> : <VolumeX size={17}/>}
+          </button>
+          <button className="bv-menu-button" style={{width:'auto',margin:0}} onClick={() => onNavigate?.('Settings')} title="Settings">
+            <Settings size={17}/>
+          </button>
+        </div>
+      </header>
+
+      {/* PLAYER PROFILE */}
+      <aside className="bv-left-panel bv-glass">
+        <div style={{textAlign:'center'}}>
+          <div className="bv-player-avatar">
+            {gender === 'Boy' ? '🧑' : gender === 'Girl' ? '👩' : '✨'}
           </div>
+          <b style={{fontSize:16}}>{playerName}</b>
+          <div style={{fontSize:10,color:'#c6d9e9',marginTop:4}}>
+            <Crown size={12} style={{verticalAlign:'middle'}}/> Kingdom Explorer
+          </div>
+        </div>
 
-          <h4 style={{ margin: '20px 0 10px', color: '#e4caff' }}>PLAYER MENU</h4>
-          {[
-            [Users, 'Friends', 'Friends'],
-            [UserPlus, 'Invite Friends', 'Friends'],
-            [Gift, 'Rewards', 'Rewards'],
-            [Shield, 'My Profile', 'Profile']
-          ].map(([Icon, label, page]) => (
-            <button key={label} onClick={() => onNavigate?.(page)} style={{
-              ...smallButton, width: '100%', marginBottom: 8, justifyContent: 'flex-start'
-            }}>
-              <Icon size={17} /> {label}
+        <div className="bv-profile-extra" style={{marginTop:15,padding:10,background:'#ffffff0c',borderRadius:12}}>
+          <div style={{display:'flex',justifyContent:'space-between',fontSize:11}}>
+            <b><Zap size={12} style={{verticalAlign:'middle',color:'#ffe58a'}}/> LEVEL 1</b>
+            <span>0 / 100 XP</span>
+          </div>
+          <div style={{height:6,background:'#ffffff22',borderRadius:20,marginTop:8}}>
+            <div style={{height:'100%',width:'5%',background:'#b9e8ff',borderRadius:20}}/>
+          </div>
+          <div style={{display:'flex',justifyContent:'space-between',marginTop:12,fontSize:11}}>
+            <span>🟤 0 Coins</span><span>💎 0 Gems</span>
+          </div>
+        </div>
+
+        <div className="bv-profile-extra" style={{fontSize:10,color:'#c6d9e9',letterSpacing:2,marginTop:16}}>
+          PLAYER MENU
+        </div>
+        {[
+          [Users,'Friends','Friends'],
+          [UserPlus,'Invite Friends','Friends'],
+          [Gift,'Rewards','Rewards'],
+          [Shield,'My Profile','Profile']
+        ].map(([Icon,label,page]) => (
+          <button key={label} className="bv-menu-button" onClick={() => onNavigate?.(page)}>
+            <Icon size={16}/> {label}
+          </button>
+        ))}
+      </aside>
+
+      {/* FRIENDS PANEL */}
+      <aside className="bv-right-panel bv-glass">
+        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+          <b style={{fontSize:13}}><Users size={15} style={{verticalAlign:'middle'}}/> FRIENDS</b>
+          <span style={{fontSize:10,color:'#a9c3d7'}}>0 online</span>
+        </div>
+
+        {[
+          ['🌸','Bestie One'],
+          ['🦊','Dream Player'],
+          ['🐉','Magic Friend']
+        ].map(([emoji,friend]) => (
+          <div className="bv-friend-row" key={friend}>
+            <span style={{fontSize:23}}>{emoji}</span>
+            <div style={{flex:1}}>
+              <b style={{fontSize:11,display:'block'}}>{friend}</b>
+              <small style={{fontSize:10,color:'#b9cbd8'}}>Offline</small>
+            </div>
+            <span style={{width:7,height:7,borderRadius:'50%',background:'#89949e'}}/>
+          </div>
+        ))}
+
+        <button className="bv-menu-button" style={{justifyContent:'center',marginTop:13}} onClick={() => onNavigate?.('Friends')}>
+          <UserPlus size={15}/> Find Friends
+        </button>
+
+        <div style={{borderTop:'1px solid #ffffff22',marginTop:14,paddingTop:12}}>
+          <b style={{fontSize:12}}><Sparkles size={14} style={{verticalAlign:'middle'}}/> KINGDOM EVENTS</b>
+          <p style={{fontSize:11,color:'#c4d5e2',lineHeight:1.5}}>
+            New adventures and celebrations await!
+          </p>
+          <button className="bv-menu-button" onClick={() => onNavigate?.('Events')}>
+            <Gift size={15}/> Explore Events
+          </button>
+        </div>
+      </aside>
+
+      {/* CHAT WINDOW */}
+      {chatOpen && (
+        <div className="bv-chat-window bv-glass">
+          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+            <b><MessageCircle size={15} style={{verticalAlign:'middle'}}/> KINGDOM CHAT</b>
+            <button onClick={() => setChatOpen(false)} style={{background:'none',border:0,color:'white',cursor:'pointer'}}>
+              <X size={18}/>
             </button>
-          ))}
-        </aside>
-
-        {/* CENTER: 3D WORLD */}
-        <section style={{ minWidth: 0 }}>
-          <div className="bv-lobby-world">
-            <div style={{
-              position: 'absolute', zIndex: 2, top: 14, left: 15,
-              padding: '8px 12px', borderRadius: 12,
-              background: 'rgba(15,10,28,.65)', border: '1px solid #ffffff25'
-            }}>
-              <div style={{ fontSize: 10, color: '#d8b8ff', letterSpacing: 2 }}>WELCOME BACK</div>
-              <b style={{ fontSize: 17 }}>{playerName} ✨</b>
-            </div>
-            <div style={{ position: 'absolute', zIndex: 2, top: 14, right: 14 }}>
-              <span style={{
-                padding: '7px 10px', borderRadius: 20, fontSize: 10,
-                background: '#1e8b65aa', border: '1px solid #73e9bd66'
-              }}>✦ 3D WORLD PREVIEW</span>
-            </div>
-            <div style={{ position: 'absolute', inset: 0 }}>
-              <WorldCanvas />
-            </div>
-            <div style={{
-              position: 'absolute', zIndex: 2, bottom: 14, left: 14, right: 14,
-              textAlign: 'center', padding: 12, borderRadius: 14,
-              background: 'rgba(15,10,28,.72)', backdropFilter: 'blur(8px)'
-            }}>
-              <div style={{ fontSize: 10, letterSpacing: 3, color: '#d8b8ff' }}>YOUR ADVENTURE STARTS HERE</div>
-              <div style={{ fontSize: 19, fontWeight: 900, marginTop: 4 }}>🏰 Friendship Kingdom</div>
-              <div style={{ color: '#d4c5e8', fontSize: 11 }}>Explore · Meet friends · Create memories</div>
-            </div>
           </div>
-
-          <div className="bv-lobby-actions" style={{ marginTop: 12 }}>
-            <button className="bv-lobby-action" onClick={() => onNavigate?.('Worlds')}>
-              <Globe2 size={21} color="#d8b2ff" /> World Selection
-            </button>
-            <button className="bv-lobby-action" onClick={() => onNavigate?.('Games')}>
-              <Gamepad2 size={21} color="#d8b2ff" /> Game Modes
-            </button>
-            <button className="bv-lobby-action" onClick={() => onNavigate?.('Friends')}>
-              <Users size={21} color="#d8b2ff" /> Friends & Party
-            </button>
-          </div>
-
-          <div style={{ ...panel, padding: 14, marginTop: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <div>
-                <div style={{ color: '#d8b8ff', fontSize: 10, letterSpacing: 2 }}>PARTY STATUS</div>
-                <b style={{ fontSize: 16 }}>Ready for adventure?</b>
-              </div>
-              <button className="bv-lobby-ready" onClick={() => setReady(!ready)}>
-                {ready ? <Check size={18} /> : <Play size={18} />}
-                {ready ? 'READY' : 'I AM READY'}
-              </button>
-            </div>
-            <div style={{ color: '#bca9d2', fontSize: 11, marginTop: 9 }}>
-              {ready ? 'You are marked ready in this lobby preview.' : 'Mark yourself ready before starting an adventure.'}
-            </div>
-          </div>
-        </section>
-
-        {/* RIGHT: FRIENDS AND CHAT */}
-        <aside className="bv-lobby-right" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ ...panel, padding: 15 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <b><Users size={16} style={{ verticalAlign: 'middle' }} /> FRIENDS</b>
-              <span style={{ fontSize: 10, color: '#bca9d2' }}>Preview</span>
-            </div>
-            {[
-              ['🌸', 'Bestie One', 'Offline'],
-              ['🦊', 'Dream Player', 'Offline'],
-              ['🐉', 'Magic Friend', 'Offline']
-            ].map(([emoji, friend, status]) => (
-              <div key={friend} style={{
-                display: 'flex', alignItems: 'center', gap: 9, marginTop: 13,
-                padding: 9, borderRadius: 12, background: 'rgba(255,255,255,.05)'
-              }}>
-                <span style={{ fontSize: 23 }}>{emoji}</span>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <b style={{ display: 'block', fontSize: 12 }}>{friend}</b>
-                  <small style={{ color: '#bca9d2', fontSize: 10 }}>{status}</small>
-                </div>
-                <button title="Open friends" onClick={() => onNavigate?.('Friends')} style={{
-                  border: 0, background: 'transparent', color: '#d9b6ff', cursor: 'pointer'
-                }}><UserPlus size={17} /></button>
+          <div className="bv-chat-messages">
+            {messages.map((message,index) => (
+              <div className="bv-chat-message" key={index}>
+                <b style={{color:'#aee2ff'}}>{message.user}: </b>{message.text}
               </div>
             ))}
-            <button onClick={() => onNavigate?.('Friends')} style={{ ...smallButton, width: '100%', justifyContent: 'center', marginTop: 12 }}>
-              <UserPlus size={15} /> Find Friends
+          </div>
+          <form onSubmit={sendMessage} style={{display:'flex',gap:7}}>
+            <input className="bv-chat-input" value={chatText} onChange={e => setChatText(e.target.value)} placeholder="Write a message..." maxLength={120}/>
+            <button type="submit" style={{border:0,borderRadius:9,padding:'0 12px',background:'#b9e8ff',color:'#102331',cursor:'pointer'}}>
+              <Send size={17}/>
             </button>
-          </div>
+          </form>
+          <small style={{color:'#b8cbd9',display:'block',marginTop:8}}>Local preview chat · Server chat planned</small>
+        </div>
+      )}
 
-          <div style={{ ...panel, padding: 15 }}>
-            <b><MessageCircle size={16} style={{ verticalAlign: 'middle' }} /> LOBBY CHAT</b>
-            <div className="bv-lobby-chat">
-              {messages.map((message, index) => (
-                <div className="bv-lobby-message" key={index}>
-                  <b style={{ color: '#d8b8ff' }}>{message.user}: </b>{message.text}
-                </div>
-              ))}
-            </div>
-            <form onSubmit={sendMessage} style={{ display: 'flex', gap: 7 }}>
-              <input
-                className="bv-lobby-input"
-                value={chatText}
-                onChange={(event) => setChatText(event.target.value)}
-                placeholder="Say something..."
-                maxLength={120}
-              />
-              <button type="submit" title="Send message" style={{
-                border: 0, borderRadius: 10, padding: '0 12px',
-                background: '#c99aff', color: '#1b1030', cursor: 'pointer'
-              }}><Send size={17} /></button>
-            </form>
-            <div style={{ fontSize: 10, color: '#a995c2', marginTop: 8 }}>
-              Local preview chat · Multiplayer chat will connect to the server later.
-            </div>
+      {/* MAIN BOTTOM GAME HUD */}
+      <section className="bv-bottom-area">
+        <div style={{textShadow:'0 2px 10px #000'}}>
+          <div style={{fontSize:10,letterSpacing:3,color:'#d7efff',fontWeight:800}}>
+            WELCOME TO YOUR WORLD
           </div>
+          <div style={{fontSize:'clamp(21px,4vw,30px)',fontWeight:1000,margin:'4px 0'}}>
+            🏰 FRIENDSHIP KINGDOM
+          </div>
+          <div style={{fontSize:11,color:'#e0edf4'}}>
+            Explore · Discover · Play Together
+          </div>
+        </div>
 
-          <button onClick={() => onNavigate?.('Events')} style={{ ...panel, padding: 14, color: '#fff', textAlign: 'left', cursor: 'pointer' }}>
-            <div style={{ color: '#d8b8ff', fontSize: 10, letterSpacing: 2 }}>UPCOMING</div>
-            <b style={{ display: 'block', marginTop: 5 }}><Sparkles size={15} style={{ verticalAlign: 'middle' }} /> Kingdom Events</b>
-            <small style={{ color: '#c4b3d8' }}>Discover upcoming adventures</small>
+        <div style={{display:'flex',justifyContent:'center',gap:9,marginTop:12,flexWrap:'wrap'}}>
+          <button className="bv-play" onClick={() => onNavigate?.('Worlds')}>
+            <Play size={17} style={{verticalAlign:'middle'}}/> PLAY NOW
           </button>
-        </aside>
-      </div>
+          <button className="bv-play" style={{background:'rgba(12,25,38,.86)',color:'white',borderColor:'#ffffff44',boxShadow:'none'}} onClick={() => setReady(!ready)}>
+            {ready ? <Check size={16} style={{verticalAlign:'middle'}}/> : <Zap size={16} style={{verticalAlign:'middle'}}/>}
+            {ready ? 'READY' : 'READY UP'}
+          </button>
+        </div>
+
+        <div className="bv-bottom-actions">
+          <button className="bv-action" onClick={() => onNavigate?.('Worlds')}>
+            <Globe2 size={20} color="#aee3ff"/> WORLDS
+          </button>
+          <button className="bv-action" onClick={() => onNavigate?.('Games')}>
+            <Swords size={20} color="#ffd99d"/> GAMES
+          </button>
+          <button className="bv-action" onClick={() => onNavigate?.('Friends')}>
+            <Users size={20} color="#b8f2d5"/> FRIENDS
+          </button>
+          <button className="bv-action" onClick={() => onNavigate?.('Magic')}>
+            <WandSparkles size={20} color="#e1c0ff"/> MAGIC
+          </button>
+        </div>
+      </section>
+
+      {/* MOBILE QUICK CHAT */}
+      <button
+        className="bv-mobile-menu"
+        onClick={() => setChatOpen(!chatOpen)}
+        style={{
+          position:'absolute',zIndex:6,right:12,bottom:155,
+          width:44,height:44,borderRadius:'50%',
+          alignItems:'center',justifyContent:'center',
+          border:'1px solid #ffffff55',
+          background:'rgba(9,18,29,.85)',color:'white'
+        }}
+        title="Chat"
+      >
+        <MessageCircle size={20}/>
+      </button>
 
       <div style={{
-        display: 'flex', justifyContent: 'center', alignItems: 'center',
-        gap: 7, color: '#9f8db8', fontSize: 10, marginTop: 18, textAlign: 'center'
+        position:'absolute',zIndex:2,top:72,left:'50%',
+        transform:'translateX(-50%)',
+        color:'#e1edf5',fontSize:9,letterSpacing:2,
+        textShadow:'0 2px 8px #000',whiteSpace:'nowrap'
       }}>
-        <Crown size={13} /> BESTIEVERSE · PLAY · EXPLORE · TOGETHER
+        ✦ MULTIPLAYER KINGDOM PREVIEW ✦
       </div>
-    </div>
+    </main>
   );
 }
