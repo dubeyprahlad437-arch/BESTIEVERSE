@@ -1,13 +1,21 @@
 
 import { useState } from 'react';
 import {
-  Settings, Bell, Mail, Plus, Coins, Gem, Crown, Star,
+  Settings, Bell, Mail, Plus, Coins, Gem, Crown,
   Gift, Users, UserPlus, Trophy, CalendarDays, Shield,
   ShoppingBag, WandSparkles, PawPrint, Shirt, Globe2,
   Gamepad2, Play, Volume2, VolumeX, MessageCircle,
-  Send, X, ChevronDown, Zap, Menu, UserRound, Sparkles
+  Send, X, ChevronDown, Menu, UserRound
 } from 'lucide-react';
 import WorldCanvas from './WorldCanvas.jsx';
+
+function PremiumIcon({ Icon, size = 22 }) {
+  return (
+    <span className="bv-icon-frame">
+      <Icon size={size} strokeWidth={1.8} />
+    </span>
+  );
+}
 
 export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }) {
   const [chatOpen, setChatOpen] = useState(false);
@@ -54,6 +62,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
   const css = `
     * { box-sizing: border-box; }
+
     .bv-pro {
       position: fixed;
       inset: 0;
@@ -67,18 +76,67 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       font-family: Arial, sans-serif;
       isolation: isolate;
     }
+
     .bv-pro button { font: inherit; color: inherit; }
+
+    /* PREMIUM ICON SYSTEM */
+    .bv-icon-frame {
+      width: 39px;
+      height: 39px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: 11px;
+      color: #ffe1a0;
+      background:
+        linear-gradient(145deg, #49346d 0%, #171c35 52%, #101629 100%);
+      border: 1px solid rgba(229,190,255,.55);
+      box-shadow:
+        inset 0 1px 2px #ffffff35,
+        inset 0 -4px 9px #080b1caa,
+        0 3px 10px #0008,
+        0 0 12px #9860ff22;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+
+    .bv-icon-frame::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 8px;
+      border: 1px solid #f4d69a30;
+      pointer-events: none;
+    }
+
+    .bv-icon-frame svg {
+      filter: drop-shadow(0 0 5px #c99aff88);
+    }
+
+    .bv-pro button:hover .bv-icon-frame {
+      transform: translateY(-3px) scale(1.07);
+      color: #ffffff;
+      border-color: #ffe3a5;
+      box-shadow:
+        inset 0 1px 3px #ffffff55,
+        0 0 10px #d1a0ff88,
+        0 0 22px #9461ff66,
+        0 6px 14px #0009;
+    }
+
     .bv-pro-world {
       position: absolute;
       inset: 0;
       z-index: 0;
       overflow: hidden;
     }
+
     .bv-pro-world > div,
     .bv-pro-world canvas {
       width: 100% !important;
       height: 100% !important;
     }
+
     .bv-pro-shade {
       position: absolute;
       inset: 0;
@@ -88,6 +146,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         linear-gradient(180deg,rgba(3,9,20,.78),transparent 24%,transparent 65%,rgba(3,8,18,.88)),
         linear-gradient(90deg,rgba(3,8,18,.56),transparent 34%,transparent 68%,rgba(3,8,18,.48));
     }
+
     .bv-pro-top {
       position: absolute;
       z-index: 5;
@@ -99,6 +158,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       justify-content: space-between;
       gap: 12px;
     }
+
     .bv-pro-profile {
       display: flex;
       align-items: center;
@@ -110,6 +170,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       border-radius: 12px;
       box-shadow: 0 5px 25px #0008;
     }
+
     .bv-pro-avatar {
       width: 54px;
       height: 54px;
@@ -121,6 +182,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       border: 2px solid #f3d9a1;
       font-size: 27px;
     }
+
     .bv-pro-player-name { font-size: 15px; font-weight: 900; }
     .bv-pro-level { font-size: 10px; color: #f3d69a; margin-top: 5px; }
     .bv-pro-xp {
@@ -132,6 +194,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       overflow: hidden;
     }
     .bv-pro-xp > div { width: 8%; height: 100%; background: #f1d18d; }
+
     .bv-pro-currencies {
       display: flex;
       gap: 8px;
@@ -139,6 +202,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       justify-content: center;
       flex-wrap: wrap;
     }
+
     .bv-pro-currency {
       display: flex;
       align-items: center;
@@ -152,32 +216,47 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       font-size: 12px;
       font-weight: 900;
     }
+
     .bv-pro-add {
       display: grid;
       place-items: center;
       width: 22px;
       height: 22px;
       margin-left: auto;
-      border: 0;
-      border-radius: 6px;
-      background: #d8b978;
+      border: 1px solid #ffe1a0;
+      border-radius: 7px;
+      background: linear-gradient(145deg,#ffe5ad,#b98742);
       color: #182030 !important;
+      cursor: pointer;
+      box-shadow: 0 0 10px #e8bd6870;
     }
+
     .bv-pro-top-tools { display: flex; gap: 7px; }
+
     .bv-pro-tool {
-      width: 43px;
-      height: 43px;
+      width: 45px;
+      height: 45px;
       display: grid;
       place-items: center;
       border: 1px solid #d9c18c77;
-      border-radius: 9px;
-      background: rgba(10,18,31,.91);
+      border-radius: 11px;
+      background: linear-gradient(145deg,rgba(35,30,60,.96),rgba(10,18,31,.96));
+      box-shadow: inset 0 1px 2px #ffffff25, 0 5px 15px #0008;
       cursor: pointer;
+      transition: .2s;
     }
-    .bv-pro-tool:hover,.bv-pro-nav:hover {
-      background: rgba(150,116,67,.72);
+
+    .bv-pro-tool svg {
+      color: #f5dba8;
+      filter: drop-shadow(0 0 5px #b78aff88);
+    }
+
+    .bv-pro-tool:hover {
+      transform: translateY(-3px);
       border-color: #ffe0a0;
+      box-shadow: 0 0 18px #a66cff88, 0 5px 15px #0009;
     }
+
     .bv-pro-brand {
       position: absolute;
       z-index: 2;
@@ -192,6 +271,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       white-space: nowrap;
       pointer-events: none;
     }
+
     .bv-pro-brand small {
       display: block;
       text-align: center;
@@ -200,6 +280,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       color: #e4e8ed;
       margin-top: 5px;
     }
+
     .bv-pro-side {
       position: absolute;
       z-index: 4;
@@ -210,10 +291,12 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       gap: 9px;
       width: 106px;
     }
+
     .bv-pro-left { left: 17px; }
     .bv-pro-right { right: 17px; }
+
     .bv-pro-nav {
-      min-height: 62px;
+      min-height: 66px;
       padding: 7px 5px;
       display: flex;
       flex-direction: column;
@@ -221,18 +304,27 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       justify-content: center;
       gap: 5px;
       border: 1px solid rgba(230,202,151,.48);
-      border-radius: 9px;
-      background: linear-gradient(135deg,rgba(20,32,48,.94),rgba(8,14,25,.87));
-      box-shadow: 0 5px 16px #0006;
+      border-radius: 12px;
+      background: linear-gradient(145deg,rgba(29,28,52,.96),rgba(8,14,25,.94));
+      box-shadow: inset 0 1px 2px #ffffff20, 0 5px 16px #0008;
       cursor: pointer;
-      transition: .18s;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
     }
-    .bv-pro-nav svg { color: #f2d39c; }
-    .bv-pro-nav span {
+
+    .bv-pro-nav:hover {
+      transform: translateY(-3px) scale(1.035);
+      border-color: #ffe1a0;
+      box-shadow: 0 0 18px #a66cff66, 0 7px 20px #0009;
+      background: linear-gradient(145deg,#44315e,#111a30);
+    }
+
+    .bv-pro-nav span:not(.bv-icon-frame) {
       font-size: 9px;
       font-weight: 900;
       letter-spacing: .7px;
+      color: #f8e4bd;
     }
+
     .bv-pro-bottom {
       position: absolute;
       z-index: 4;
@@ -245,6 +337,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       align-items: center;
       gap: 10px;
     }
+
     .bv-pro-location {
       font-size: 12px;
       letter-spacing: 3px;
@@ -252,12 +345,14 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       color: #ffe7ba;
       text-shadow: 0 2px 10px #000;
     }
+
     .bv-pro-play-row { display: flex; justify-content: center; gap: 10px; }
+
     .bv-pro-play {
       min-width: 190px;
       padding: 15px 30px;
       border: 1px solid #fff0c5;
-      border-radius: 8px;
+      border-radius: 10px;
       background: linear-gradient(115deg,#f8e3ad,#bd8a42);
       color: #1d1720 !important;
       font-weight: 1000;
@@ -265,17 +360,21 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       letter-spacing: 2px;
       cursor: pointer;
       box-shadow: 0 0 26px #e9bd7066,0 5px 15px #0008;
+      transition: .2s;
     }
-    .bv-pro-play:hover { filter: brightness(1.15); transform: translateY(-2px); }
+
+    .bv-pro-play:hover { filter: brightness(1.15); transform: translateY(-3px); }
+
     .bv-pro-mode {
       padding: 13px 17px;
       border: 1px solid #e7c99088;
-      border-radius: 8px;
+      border-radius: 9px;
       background: rgba(10,18,31,.92);
       font-size: 11px;
       font-weight: 900;
       cursor: pointer;
     }
+
     .bv-pro-bottom-links {
       display: flex;
       align-items: center;
@@ -283,19 +382,26 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       gap: 20px;
       padding: 9px 18px;
       border: 1px solid #e7c99055;
-      border-radius: 8px;
-      background: rgba(8,15,26,.85);
+      border-radius: 10px;
+      background: rgba(8,15,26,.90);
+      box-shadow: 0 5px 18px #0008;
       font-size: 10px;
       letter-spacing: 1px;
     }
+
     .bv-pro-bottom-links button {
       border: 0;
       background: none;
       cursor: pointer;
       color: #f5dfb5;
       font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
+
     .bv-pro-bottom-links button:hover { color: white; }
+
     .bv-pro-chat,.bv-pro-settings {
       position: absolute;
       z-index: 10;
@@ -308,9 +414,34 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       background: rgba(9,17,30,.97);
       box-shadow: 0 15px 55px #000b;
     }
-    .bv-pro-chat-list { height: 145px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 12px 0; }
-    .bv-pro-message { background: #ffffff12; border-radius: 7px; padding: 8px; font-size: 12px; overflow-wrap: anywhere; }
-    .bv-pro-input { width: 100%; min-width: 0; padding: 11px; border: 1px solid #ffffff33; border-radius: 7px; background: #ffffff12; color: white; }
+
+    .bv-pro-chat-list {
+      height: 145px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 0;
+    }
+
+    .bv-pro-message {
+      background: #ffffff12;
+      border-radius: 7px;
+      padding: 8px;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .bv-pro-input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px;
+      border: 1px solid #ffffff33;
+      border-radius: 7px;
+      background: #ffffff12;
+      color: white;
+    }
+
     .bv-pro-settings button {
       display: flex;
       align-items: center;
@@ -324,17 +455,21 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       cursor: pointer;
       text-align: left;
     }
+
     .bv-pro-mobile { display: none; }
+
     @media(max-width:900px) {
       .bv-pro-side { width: 78px; gap: 6px; }
-      .bv-pro-nav { min-height: 55px; }
-      .bv-pro-nav span { font-size: 8px; }
+      .bv-pro-nav { min-height: 59px; }
+      .bv-pro-nav .bv-icon-frame { width: 34px; height: 34px; }
+      .bv-pro-nav span:not(.bv-icon-frame) { font-size: 8px; }
       .bv-pro-left { left: 8px; }
       .bv-pro-right { right: 8px; }
       .bv-pro-bottom { width: min(450px,calc(100% - 190px)); }
       .bv-pro-profile { min-width: 170px; }
       .bv-pro-currency { min-width: 90px; padding: 9px; }
     }
+
     @media(max-width:620px) {
       .bv-pro-top { top: 7px; left: 7px; right: 7px; align-items: flex-start; }
       .bv-pro-profile { min-width: 0; padding: 6px; gap: 6px; }
@@ -346,15 +481,16 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       .bv-pro-currency { min-width: 0; padding: 7px; gap: 4px; font-size: 9px; }
       .bv-pro-add { width: 17px; height: 17px; }
       .bv-pro-top-tools { gap: 4px; }
-      .bv-pro-tool { width: 32px; height: 34px; }
+      .bv-pro-tool { width: 34px; height: 35px; }
       .bv-pro-tool svg { width: 15px; }
       .bv-pro-brand { top: 67px; font-size: 17px; }
       .bv-pro-side { top: 49%; width: 53px; gap: 6px; }
       .bv-pro-left { left: 5px; }
       .bv-pro-right { right: 5px; }
-      .bv-pro-nav { min-height: 49px; padding: 4px 2px; gap: 3px; border-radius: 7px; }
-      .bv-pro-nav svg { width: 17px; height: 17px; }
-      .bv-pro-nav span { font-size: 6.5px; letter-spacing: 0; }
+      .bv-pro-nav { min-height: 49px; padding: 4px 2px; border-radius: 8px; gap: 3px; }
+      .bv-pro-nav .bv-icon-frame { width: 28px; height: 28px; border-radius: 8px; }
+      .bv-pro-nav .bv-icon-frame svg { width: 16px; height: 16px; }
+      .bv-pro-nav span:not(.bv-icon-frame) { font-size: 6.5px; letter-spacing: 0; }
       .bv-pro-bottom { bottom: 8px; width: calc(100% - 118px); gap: 7px; }
       .bv-pro-location { font-size: 8px; letter-spacing: 1px; text-align: center; }
       .bv-pro-play-row { gap: 5px; width: 100%; }
@@ -365,6 +501,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       .bv-pro-mobile { display: grid; }
       .bv-pro-settings,.bv-pro-chat { top: 57px; right: 7px; }
     }
+
     @media(max-height:540px) {
       .bv-pro-side { gap: 3px; }
       .bv-pro-nav { min-height: 43px; }
@@ -397,20 +534,20 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
         <div className="bv-pro-currencies">
           <div className="bv-pro-currency">
-            <Coins size={19} color="#e7bd68"/> 0
+            <PremiumIcon Icon={Coins} size={20}/> 0
             <button className="bv-pro-add" title="Get coins"><Plus size={14}/></button>
           </div>
           <div className="bv-pro-currency">
-            <Gem size={19} color="#85dfff"/> 0
+            <PremiumIcon Icon={Gem} size={20}/> 0
             <button className="bv-pro-add" title="Get gems"><Plus size={14}/></button>
           </div>
         </div>
 
         <div className="bv-pro-top-tools">
-          <button className="bv-pro-tool" title="Notifications" onClick={() => navigate('Events')}><Bell size={19}/></button>
-          <button className="bv-pro-tool" title="Mail" onClick={() => navigate('Rewards')}><Mail size={19}/></button>
-          <button className="bv-pro-tool" title="Sound" onClick={() => setSound(!sound)}>{sound ? <Volume2 size={19}/> : <VolumeX size={19}/>}</button>
-          <button className="bv-pro-tool" title="Settings" onClick={() => setSettingsOpen(!settingsOpen)}><Settings size={19}/></button>
+          <button className="bv-pro-tool" title="Notifications" onClick={() => navigate('Events')}><PremiumIcon Icon={Bell}/></button>
+          <button className="bv-pro-tool" title="Mail" onClick={() => navigate('Rewards')}><PremiumIcon Icon={Mail}/></button>
+          <button className="bv-pro-tool" title="Sound" onClick={() => setSound(!sound)}><PremiumIcon Icon={sound ? Volume2 : VolumeX}/></button>
+          <button className="bv-pro-tool" title="Settings" onClick={() => setSettingsOpen(!settingsOpen)}><PremiumIcon Icon={Settings}/></button>
         </div>
       </header>
 
@@ -422,7 +559,8 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       <aside className="bv-pro-side bv-pro-left">
         {leftItems.map(([Icon,label,page]) => (
           <button className="bv-pro-nav" key={label} onClick={() => navigate(page)}>
-            <Icon size={22}/><span>{label}</span>
+            <PremiumIcon Icon={Icon}/>
+            <span>{label}</span>
           </button>
         ))}
       </aside>
@@ -430,7 +568,8 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       <aside className="bv-pro-side bv-pro-right">
         {rightItems.map(([Icon,label,page]) => (
           <button className="bv-pro-nav" key={label} onClick={() => navigate(page)}>
-            <Icon size={22}/><span>{label}</span>
+            <PremiumIcon Icon={Icon}/>
+            <span>{label}</span>
           </button>
         ))}
       </aside>
@@ -454,13 +593,13 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         style={{position:'absolute',zIndex:6,bottom:125,right:7}}
         onClick={() => setMenuOpen(!menuOpen)}
         title="Quick menu"
-      ><Menu size={19}/></button>
+      ><PremiumIcon Icon={Menu}/></button>
 
       {menuOpen && (
         <div className="bv-pro-settings">
           <b>QUICK MENU</b>
           {rightItems.map(([Icon,label,page]) => (
-            <button key={label} onClick={() => navigate(page)}><Icon size={17}/>{label}</button>
+            <button key={label} onClick={() => navigate(page)}><PremiumIcon Icon={Icon} size={17}/>{label}</button>
           ))}
         </div>
       )}
@@ -471,10 +610,10 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
             <b><Settings size={17}/> GAME SETTINGS</b>
             <button style={{width:'auto',margin:0}} onClick={() => setSettingsOpen(false)}><X size={16}/></button>
           </div>
-          <button onClick={() => setSound(!sound)}>{sound ? <Volume2/> : <VolumeX/>} Sound: {sound ? 'ON' : 'OFF'}</button>
-          <button onClick={() => navigate('Settings')}><Settings/> Graphics & controls</button>
-          <button onClick={() => navigate('Profile')}><UserRound/> Player profile</button>
-          <button onClick={() => navigate('Friends')}><Shield/> Account & safety</button>
+          <button onClick={() => setSound(!sound)}><PremiumIcon Icon={sound ? Volume2 : VolumeX}/> Sound: {sound ? 'ON' : 'OFF'}</button>
+          <button onClick={() => navigate('Settings')}><PremiumIcon Icon={Settings}/> Graphics & controls</button>
+          <button onClick={() => navigate('Profile')}><PremiumIcon Icon={UserRound}/> Player profile</button>
+          <button onClick={() => navigate('Friends')}><PremiumIcon Icon={Shield}/> Account & safety</button>
         </div>
       )}
 
