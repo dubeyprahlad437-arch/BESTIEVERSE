@@ -11,100 +11,72 @@ function WorldCanvas() {
     if (!el) return;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#9bc9e5');
-    scene.fog = new THREE.Fog('#b7d4d9', 90, 240);
+    scene.background = new THREE.Color('#91b9d2');
+    scene.fog = new THREE.Fog('#b6cbd0', 65, 190);
 
-    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
-    camera.position.set(0, 9, 29);
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.1, 300);
+    camera.position.set(0, 6.5, 22);
+    camera.lookAt(0, 3, -8);
 
     const renderer = new THREE.WebGLRenderer({
       antialias: true,
       alpha: false
     });
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.35;
+
     el.appendChild(renderer.domElement);
 
     // LIGHTING
-    scene.add(new THREE.HemisphereLight(0xe4f5ff, 0x596c42, 2.1));
+    scene.add(new THREE.HemisphereLight(0xdaf1ff, 0x425c39, 2.0));
 
-    const sun = new THREE.DirectionalLight(0xffedcf, 3.2);
-    sun.position.set(-45, 65, 35);
+    const sun = new THREE.DirectionalLight(0xffe5bb, 3.4);
+    sun.position.set(-35, 55, 25);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -85;
-    sun.shadow.camera.right = 85;
-    sun.shadow.camera.top = 85;
-    sun.shadow.camera.bottom = -85;
+    sun.shadow.camera.left = -65;
+    sun.shadow.camera.right = 65;
+    sun.shadow.camera.top = 65;
+    sun.shadow.camera.bottom = -65;
     sun.shadow.bias = -0.0002;
     scene.add(sun);
 
-    const fillLight = new THREE.DirectionalLight(0xb9dfff, 0.8);
-    fillLight.position.set(35, 25, -50);
-    scene.add(fillLight);
+    const fill = new THREE.DirectionalLight(0xa8d9ff, 1.1);
+    fill.position.set(35, 20, -40);
+    scene.add(fill);
 
-    // PROCEDURAL GRASS TEXTURE
-    const textureCanvas = document.createElement('canvas');
-    textureCanvas.width = 256;
-    textureCanvas.height = 256;
-    const ctx = textureCanvas.getContext('2d');
+    const warmLight = new THREE.PointLight(0xffc879, 1.2, 45);
+    warmLight.position.set(0, 12, -17);
+    scene.add(warmLight);
 
-    ctx.fillStyle = '#668d4d';
-    ctx.fillRect(0, 0, 256, 256);
+    // MATERIALS
+    const mat = (color, roughness = 0.85, metalness = 0) =>
+      new THREE.MeshStandardMaterial({
+        color,
+        roughness,
+        metalness
+      });
 
-    for (let i = 0; i < 1800; i++) {
-      const x = Math.random() * 256;
-      const y = Math.random() * 256;
-      const colors = ['#789c58', '#587b42', '#87a65f', '#496e3c'];
-      ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
-      ctx.fillRect(x, y, 2, 3);
-    }
-
-    const grassTexture = new THREE.CanvasTexture(textureCanvas);
-    grassTexture.wrapS = THREE.RepeatWrapping;
-    grassTexture.wrapT = THREE.RepeatWrapping;
-    grassTexture.repeat.set(18, 18);
-    grassTexture.colorSpace = THREE.SRGBColorSpace;
-
-    const grassMat = new THREE.MeshStandardMaterial({
-      map: grassTexture,
-      color: '#c2d5a4',
-      roughness: 1
-    });
-
-    const stoneMat = new THREE.MeshStandardMaterial({
-      color: '#c7bda7',
-      roughness: 0.9
-    });
-
-    const darkStone = new THREE.MeshStandardMaterial({
-      color: '#777d7a',
-      roughness: 1
-    });
-
-    const roofMat = new THREE.MeshStandardMaterial({
-      color: '#526d83',
-      roughness: 0.85
-    });
-
-    const woodMat = new THREE.MeshStandardMaterial({
-      color: '#65452f',
-      roughness: 0.9
-    });
-
+    const grassMat = mat('#658e50', 1);
+    const stoneMat = mat('#c6bba5');
+    const darkStone = mat('#737b7c');
+    const roofMat = mat('#435b73');
+    const woodMat = mat('#67442c');
+    const goldMat = mat('#d8b56d', 0.35, 0.55);
     const glassMat = new THREE.MeshStandardMaterial({
-      color: '#a4e4f7',
-      emissive: '#337d9b',
-      emissiveIntensity: 0.5,
-      roughness: 0.2
+      color: '#80c9e7',
+      emissive: '#246b91',
+      emissiveIntensity: 0.7,
+      roughness: 0.2,
+      metalness: 0.15
     });
 
-    // HELPER FUNCTIONS
+    // HELPERS
     function addBox(parent, w, h, d, material, x, y, z) {
       const mesh = new THREE.Mesh(
         new THREE.BoxGeometry(w, h, d),
@@ -117,7 +89,7 @@ function WorldCanvas() {
       return mesh;
     }
 
-    function addCylinder(parent, radiusTop, radiusBottom, height, material, x, y, z, sides = 12) {
+    function addCylinder(parent, radiusTop, radiusBottom, height, material, x, y, z, sides = 16) {
       const mesh = new THREE.Mesh(
         new THREE.CylinderGeometry(radiusTop, radiusBottom, height, sides),
         material
@@ -129,342 +101,308 @@ function WorldCanvas() {
       return mesh;
     }
 
-    // TERRAIN
+    function addSphere(parent, radius, material, x, y, z, sx = 1, sy = 1, sz = 1) {
+      const mesh = new THREE.Mesh(
+        new THREE.SphereGeometry(radius, 24, 18),
+        material
+      );
+      mesh.position.set(x, y, z);
+      mesh.scale.set(sx, sy, sz);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // GROUND
     const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(240, 240, 1, 1),
+      new THREE.PlaneGeometry(220, 220),
       grassMat
     );
     ground.rotation.x = -Math.PI / 2;
-    ground.position.y = -0.15;
+    ground.position.y = -0.2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    // ROLLING HILLS
-    const hillMaterials = [
-      new THREE.MeshStandardMaterial({ color: '#527a48', roughness: 1 }),
-      new THREE.MeshStandardMaterial({ color: '#668b50', roughness: 1 }),
-      new THREE.MeshStandardMaterial({ color: '#456e43', roughness: 1 })
+    // DISTANT LANDSCAPE
+    const hillMats = [
+      mat('#456b4c'),
+      mat('#567e53'),
+      mat('#6c8e59')
     ];
 
     function addHill(x, z, sx, sy, sz, material) {
-      const hill = new THREE.Mesh(
-        new THREE.SphereGeometry(1, 32, 24),
-        material
+      const hill = addSphere(
+        scene, 1, material,
+        x, sy * 0.42 - 1,
+        z, sx, sy, sz
       );
-      hill.position.set(x, sy * 0.48 - 1, z);
-      hill.scale.set(sx, sy, sz);
-      hill.castShadow = true;
-      hill.receiveShadow = true;
-      scene.add(hill);
     }
 
-    addHill(-65, -45, 38, 18, 30, hillMaterials[0]);
-    addHill(65, -55, 42, 20, 34, hillMaterials[1]);
-    addHill(-80, 15, 34, 17, 40, hillMaterials[2]);
-    addHill(82, 20, 38, 19, 38, hillMaterials[0]);
-    addHill(-35, -105, 40, 18, 24, hillMaterials[1]);
-    addHill(45, -110, 42, 20, 28, hillMaterials[2]);
+    addHill(-62, -43, 38, 19, 28, hillMats[0]);
+    addHill(62, -48, 42, 22, 30, hillMats[1]);
+    addHill(-82, 2, 30, 16, 38, hillMats[2]);
+    addHill(83, 4, 34, 18, 38, hillMats[0]);
 
-    // DISTANT MOUNTAINS
-    function addMountain(x, z, height, width) {
-      const mountain = new THREE.Group();
+    // MOUNTAINS
+    function addMountain(x, z, width, height) {
+      const group = new THREE.Group();
 
       const rock = new THREE.Mesh(
-        new THREE.ConeGeometry(width, height, 7),
-        new THREE.MeshStandardMaterial({
-          color: '#71858c',
-          roughness: 1,
-          flatShading: true
-        })
+        new THREE.ConeGeometry(width, height, 8),
+        mat('#647c88')
       );
       rock.position.y = height / 2;
       rock.castShadow = true;
-      mountain.add(rock);
+      group.add(rock);
 
       const snow = new THREE.Mesh(
-        new THREE.ConeGeometry(width * 0.36, height * 0.28, 7),
-        new THREE.MeshStandardMaterial({
-          color: '#f0f5f3',
-          roughness: 1,
-          flatShading: true
-        })
+        new THREE.ConeGeometry(width * 0.38, height * 0.3, 8),
+        mat('#f0f4f2')
       );
-      snow.position.y = height * 0.85;
-      mountain.add(snow);
+      snow.position.y = height * 0.86;
+      group.add(snow);
 
-      mountain.position.set(x, -2, z);
-      scene.add(mountain);
+      group.position.set(x, -2, z);
+      scene.add(group);
     }
 
-    addMountain(-95, -110, 70, 30);
-    addMountain(-55, -125, 88, 35);
-    addMountain(-5, -135, 100, 39);
-    addMountain(48, -120, 82, 34);
-    addMountain(95, -105, 68, 30);
-    addMountain(130, -65, 55, 25);
+    addMountain(-90, -95, 29, 67);
+    addMountain(-53, -105, 34, 83);
+    addMountain(-5, -115, 38, 94);
+    addMountain(47, -105, 33, 80);
+    addMountain(90, -95, 29, 65);
 
-    // CASTLE
+    // MAIN CASTLE
     const castle = new THREE.Group();
-    castle.position.set(0, 0, -39);
+    castle.position.set(0, 0, -32);
     scene.add(castle);
 
-    // Main building
-    addBox(castle, 24, 15, 15, stoneMat, 0, 7.5, 0);
-    addBox(castle, 17, 8, 12, stoneMat, 0, 18.5, -1);
+    addBox(castle, 25, 15, 15, stoneMat, 0, 7.5, 0);
+    addBox(castle, 18, 8, 13, stoneMat, 0, 18.5, -1);
 
     // Main roof
-    const mainRoof = new THREE.Mesh(
-      new THREE.ConeGeometry(11, 8, 4),
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(12, 9, 4),
       roofMat
     );
-    mainRoof.rotation.y = Math.PI / 4;
-    mainRoof.position.set(0, 26, -1);
-    mainRoof.castShadow = true;
-    castle.add(mainRoof);
+    roof.rotation.y = Math.PI / 4;
+    roof.position.set(0, 26.5, -1);
+    roof.castShadow = true;
+    castle.add(roof);
 
-    // Castle entrance
-    const entrance = new THREE.Mesh(
-      new THREE.BoxGeometry(4, 5.5, 0.7),
-      woodMat
-    );
-    entrance.position.set(0, 2.75, 7.7);
-    castle.add(entrance);
+    // Roof golden detail
+    addCylinder(castle, 0.12, 0.12, 3, goldMat, 0, 32, -1, 8);
+    addSphere(castle, 0.45, goldMat, 0, 33.6, -1);
 
-    const entranceFrame = new THREE.Mesh(
-      new THREE.TorusGeometry(2, 0.22, 8, 20, Math.PI),
-      darkStone
+    // Entrance
+    addBox(castle, 4.6, 6, 0.8, woodMat, 0, 3, 7.65);
+
+    const arch = new THREE.Mesh(
+      new THREE.TorusGeometry(2.3, 0.3, 12, 32, Math.PI),
+      goldMat
     );
-    entranceFrame.position.set(0, 5.4, 7.9);
-    castle.add(entranceFrame);
+    arch.position.set(0, 5.9, 8.1);
+    castle.add(arch);
 
     // Windows
     for (const x of [-9, -5, 5, 9]) {
       for (const y of [5, 11]) {
-        const window = addBox(castle, 1.35, 2.2, 0.25, glassMat, x, y, 7.65);
-
-        const frame = new THREE.Mesh(
-          new THREE.BoxGeometry(1.65, 0.18, 0.3),
-          darkStone
-        );
-        frame.position.set(x, y + 1.15, 7.7);
-        castle.add(frame);
-
-        const cross = addBox(castle, 0.12, 2.1, 0.15, stoneMat, x, y, 7.85);
-        cross.castShadow = false;
+        addBox(castle, 1.6, 2.5, 0.3, glassMat, x, y, 7.66);
+        addBox(castle, 1.8, 0.16, 0.35, goldMat, x, y + 1.3, 7.8);
+        addBox(castle, 0.12, 2.5, 0.25, goldMat, x, y, 7.85);
       }
     }
 
-    // Castle towers
+    // Tower details
     for (const [x, z] of [
-      [-14, -10], [14, -10], [-14, 10], [14, 10]
+      [-14, -9], [14, -9], [-14, 9], [14, 9]
     ]) {
-      addCylinder(castle, 2.5, 3, 19, stoneMat, x, 9.5, z, 16);
+      addCylinder(castle, 2.7, 3.1, 20, stoneMat, x, 10, z, 20);
 
       const towerRoof = new THREE.Mesh(
-        new THREE.ConeGeometry(3.6, 7, 16),
+        new THREE.ConeGeometry(3.8, 8, 16),
         roofMat
       );
-      towerRoof.position.set(x, 22.5, z);
+      towerRoof.position.set(x, 24, z);
       towerRoof.castShadow = true;
       castle.add(towerRoof);
 
-      addCylinder(castle, 0.09, 0.09, 4, woodMat, x, 28, z, 6);
+      addCylinder(castle, 0.09, 0.09, 4, goldMat, x, 30, z, 8);
 
       const flag = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.2, 1.2),
+        new THREE.PlaneGeometry(2.5, 1.5),
         new THREE.MeshStandardMaterial({
-          color: '#a9444b',
-          side: THREE.DoubleSide
+          color: '#9b3e51',
+          side: THREE.DoubleSide,
+          roughness: 0.7
         })
       );
-      flag.position.set(x + 1, 29, z);
+      flag.position.set(x + 1.2, 30, z);
       castle.add(flag);
 
+      // Battlements
       for (let i = 0; i < 5; i++) {
-        addBox(castle, 0.8, 1.2, 0.8, stoneMat, x - 1.7 + i * 0.85, 19, z);
+        addBox(
+          castle, 0.65, 1.25, 0.8,
+          stoneMat,
+          x - 1.7 + i * 0.85,
+          20.4, z
+        );
       }
     }
 
-    // Castle wall details
-    for (let x = -11; x <= 11; x += 2) {
-      addBox(castle, 0.7, 1.3, 0.8, stoneMat, x, 15.5, 7.4);
-    }
-
-    // COURTYARD
+    // Courtyard
     const courtyard = new THREE.Mesh(
-      new THREE.BoxGeometry(39, 0.35, 23),
+      new THREE.BoxGeometry(43, 0.3, 24),
       stoneMat
     );
-    courtyard.position.set(0, 0.05, 17);
+    courtyard.position.set(0, 0.02, 17);
     courtyard.receiveShadow = true;
     castle.add(courtyard);
 
-    // ROAD TO CASTLE
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(9, 52),
-      new THREE.MeshStandardMaterial({ color: '#b6a88c', roughness: 1 })
-    );
-    road.rotation.x = -Math.PI / 2;
-    road.position.set(0, 0.01, -4);
-    scene.add(road);
+    // GRAND PATH
+    const pathMat = mat('#b7a68a');
 
-    // STONE PATH
-    for (let z = 22; z < 65; z += 3) {
-      const stone = new THREE.Mesh(
-        new THREE.BoxGeometry(2.7, 0.12, 2.1),
-        darkStone
+    const path = new THREE.Mesh(
+      new THREE.PlaneGeometry(12, 75),
+      pathMat
+    );
+    path.rotation.x = -Math.PI / 2;
+    path.position.set(0, 0.01, 17);
+    scene.add(path);
+
+    // Path borders
+    for (const side of [-1, 1]) {
+      const border = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 75),
+        mat('#897c68')
       );
-      stone.position.set(
-        (Math.random() - 0.5) * 1.5,
-        0.07,
-        z
-      );
-      scene.add(stone);
+      border.rotation.x = -Math.PI / 2;
+      border.position.set(side * 6.5, 0.025, 17);
+      scene.add(border);
     }
 
     // RIVER
     const riverPoints = [
-      new THREE.Vector3(-75, 0.15, 45),
-      new THREE.Vector3(-54, 0.15, 25),
-      new THREE.Vector3(-44, 0.15, -5),
-      new THREE.Vector3(-49, 0.15, -34),
-      new THREE.Vector3(-37, 0.15, -65),
-      new THREE.Vector3(-22, 0.15, -90)
+      new THREE.Vector3(-68, 0.2, 45),
+      new THREE.Vector3(-54, 0.2, 20),
+      new THREE.Vector3(-45, 0.2, -7),
+      new THREE.Vector3(-50, 0.2, -34),
+      new THREE.Vector3(-34, 0.2, -66),
+      new THREE.Vector3(-20, 0.2, -95)
     ];
 
     const riverCurve = new THREE.CatmullRomCurve3(riverPoints);
 
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: '#4db8d5',
-      roughness: 0.14,
-      metalness: 0.12,
-      transparent: true,
-      opacity: 0.92
-    });
-
-    const river = new THREE.Mesh(
-      new THREE.TubeGeometry(riverCurve, 140, 4, 12, false),
-      waterMat
+    const water = new THREE.Mesh(
+      new THREE.TubeGeometry(riverCurve, 160, 4.2, 16, false),
+      new THREE.MeshPhysicalMaterial({
+        color: '#48b8d5',
+        roughness: 0.13,
+        metalness: 0.18,
+        clearcoat: 1,
+        clearcoatRoughness: 0.1
+      })
     );
-    scene.add(river);
-
-    // RIVER BANKS
-    const bankMat = new THREE.MeshStandardMaterial({ color: '#847e66' });
-
-    riverPoints.forEach((point, i) => {
-      if (i === riverPoints.length - 1) return;
-      const rock = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(1.4, 0),
-        bankMat
-      );
-      rock.position.set(point.x + 4, 0.3, point.z);
-      rock.scale.set(1.6, 0.7, 1);
-      scene.add(rock);
-    });
+    scene.add(water);
 
     // WATERFALLS
     const waterfalls = [];
 
-    for (const [x, y, z, width, height] of [
-      [-39, 7, -48, 12, 15],
-      [-22, 5, -87, 8, 11]
+    for (const [x, y, z, w, h] of [
+      [-40, 7, -48, 12, 16],
+      [-23, 5, -87, 9, 12]
     ]) {
-      const fall = new THREE.Mesh(
-        new THREE.PlaneGeometry(width, height, 8, 8),
+      const waterfall = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h, 12, 16),
         new THREE.MeshStandardMaterial({
-          color: '#a6edfa',
+          color: '#b8efff',
           transparent: true,
-          opacity: 0.76,
+          opacity: 0.78,
+          roughness: 0.1,
           side: THREE.DoubleSide,
-          roughness: 0.1
+          emissive: '#327b9b',
+          emissiveIntensity: 0.18
         })
       );
-      fall.position.set(x, y, z);
-      scene.add(fall);
-      waterfalls.push(fall);
+      waterfall.position.set(x, y, z);
+      scene.add(waterfall);
+      waterfalls.push(waterfall);
     }
 
     // BRIDGE
     const bridge = new THREE.Group();
-    bridge.position.set(-48, 0.5, -7);
+    bridge.position.set(-48, 0.5, -8);
     bridge.rotation.y = -0.25;
     scene.add(bridge);
 
-    addBox(bridge, 15, 0.55, 4.5, woodMat, 0, 0, 0);
+    addBox(bridge, 16, 0.55, 4.5, woodMat, 0, 0, 0);
 
     for (const side of [-1, 1]) {
-      addBox(bridge, 15, 0.25, 0.25, stoneMat, 0, 1.1, side * 2);
+      addBox(bridge, 16, 0.25, 0.25, goldMat, 0, 1.2, side * 2);
 
-      for (let x = -6; x <= 6; x += 2) {
-        addBox(bridge, 0.25, 1.2, 0.25, woodMat, x, 0.65, side * 2);
+      for (let x = -7; x <= 7; x += 2) {
+        addBox(bridge, 0.25, 1.25, 0.25, woodMat, x, 0.65, side * 2);
       }
     }
 
-    // VILLAGE HOUSES
-    function addHouse(x, z, scale = 1, roofColor = '#754b3e') {
+    // VILLAGE
+    function addHouse(x, z, scale, roofColor) {
       const house = new THREE.Group();
+      const walls = mat('#d6c4a5');
+      const roofMaterial = mat(roofColor);
 
-      const wallMat = new THREE.MeshStandardMaterial({
-        color: '#d7c5a5',
-        roughness: 1
-      });
-
-      const houseRoofMat = new THREE.MeshStandardMaterial({
-        color: roofColor,
-        roughness: 0.9
-      });
-
-      addBox(house, 7, 5, 6, wallMat, 0, 2.5, 0);
-      addBox(house, 1.4, 2.8, 0.2, woodMat, 0, 1.4, 3.08);
+      addBox(house, 7, 5, 6, walls, 0, 2.5, 0);
+      addBox(house, 1.5, 2.8, 0.2, woodMat, 0, 1.4, 3.1);
 
       for (const wx of [-2, 2]) {
-        addBox(house, 1.1, 1.2, 0.2, glassMat, wx, 3, 3.08);
+        addBox(house, 1.2, 1.35, 0.2, glassMat, wx, 3, 3.1);
       }
 
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(5.4, 4, 4),
-        houseRoofMat
+      const houseRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(5.5, 4, 4),
+        roofMaterial
       );
-      roof.rotation.y = Math.PI / 4;
-      roof.position.y = 7;
-      house.add(roof);
+      houseRoof.rotation.y = Math.PI / 4;
+      houseRoof.position.y = 7;
+      house.add(houseRoof);
 
-      addCylinder(house, 0.55, 0.65, 2, darkStone, 2.5, 7, -1);
+      addCylinder(house, 0.55, 0.65, 2.2, darkStone, 2.5, 7.2, -1);
 
       house.position.set(x, 0, z);
       house.scale.setScalar(scale);
       scene.add(house);
     }
 
-    addHouse(-24, 22, 1.15, '#875148');
-    addHouse(-37, 35, 0.95, '#586e80');
-    addHouse(25, 25, 1.1, '#9a6742');
-    addHouse(38, 37, 0.9, '#6c594b');
-    addHouse(24, 52, 1, '#76544e');
-    addHouse(-22, 55, 0.9, '#607b72');
+    addHouse(-25, 23, 1.15, '#815043');
+    addHouse(-39, 37, 0.95, '#526c83');
+    addHouse(25, 25, 1.1, '#95623e');
+    addHouse(39, 39, 0.95, '#665449');
+    addHouse(25, 54, 1, '#76554d');
+    addHouse(-24, 57, 0.95, '#54756b');
 
     // TREES
     const trees = [];
+    const trunkMat = mat('#58402e');
 
-    const trunkMat = new THREE.MeshStandardMaterial({ color: '#60432e' });
-
-    const leafMaterials = [
-      new THREE.MeshStandardMaterial({ color: '#315d37', roughness: 1 }),
-      new THREE.MeshStandardMaterial({ color: '#477b43', roughness: 1 }),
-      new THREE.MeshStandardMaterial({ color: '#6b914e', roughness: 1 })
+    const leafMats = [
+      mat('#315b36'),
+      mat('#447c42'),
+      mat('#6c984f')
     ];
 
     function addTree(x, z, scale = 1) {
       const tree = new THREE.Group();
 
-      addCylinder(tree, 0.3, 0.48, 3.6, trunkMat, 0, 1.8, 0, 8);
+      addCylinder(tree, 0.3, 0.48, 3.6, trunkMat, 0, 1.8, 0, 9);
 
       for (let i = 0; i < 3; i++) {
         const crown = new THREE.Mesh(
-          new THREE.ConeGeometry(2.1 - i * 0.22, 3.2, 9),
-          leafMaterials[i]
+          new THREE.ConeGeometry(2.3 - i * 0.25, 3.5, 12),
+          leafMats[i]
         );
-        crown.position.y = 3.4 + i * 1.7;
+        crown.position.y = 3.5 + i * 1.55;
         crown.castShadow = true;
         tree.add(crown);
       }
@@ -475,57 +413,56 @@ function WorldCanvas() {
       trees.push(tree);
     }
 
-    for (let i = 0; i < 115; i++) {
+    for (let i = 0; i < 95; i++) {
       const x = (Math.random() - 0.5) * 155;
-      const z = (Math.random() - 0.5) * 145;
+      const z = (Math.random() - 0.5) * 135;
 
-      if (
-        Math.abs(x) < 20 &&
-        z > -58 && z < 68
-      ) continue;
+      if (Math.abs(x) < 23 && z > -55 && z < 60) continue;
+      if (x < -32 && x > -62 && z < 8 && z > -45) continue;
 
-      if (x < -32 && x > -60 && z < 8 && z > -45) continue;
-
-      addTree(x, z, 0.65 + Math.random() * 0.65);
+      addTree(x, z, 0.65 + Math.random() * 0.7);
     }
 
-    // SMALL ROCKS
-    for (let i = 0; i < 65; i++) {
+    // ROCKS
+    const rockMat = mat('#777e79');
+
+    for (let i = 0; i < 45; i++) {
       const rock = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.7 + Math.random() * 0.8, 0),
-        darkStone
+        new THREE.DodecahedronGeometry(0.8 + Math.random(), 1),
+        rockMat
       );
       rock.position.set(
-        (Math.random() - 0.5) * 150,
-        0.3,
-        (Math.random() - 0.5) * 150
+        (Math.random() - 0.5) * 145,
+        0.2,
+        (Math.random() - 0.5) * 130
       );
       rock.scale.y = 0.55;
       rock.rotation.set(Math.random(), Math.random(), Math.random());
       scene.add(rock);
     }
 
-    // STREET LAMPS
-    const lampMat = new THREE.MeshStandardMaterial({
-      color: '#ffe5a0',
-      emissive: '#ffb33c',
-      emissiveIntensity: 1.5
+    // LANTERNS
+    const lanternMat = new THREE.MeshStandardMaterial({
+      color: '#ffe1a0',
+      emissive: '#ffb23d',
+      emissiveIntensity: 1.6
     });
 
-    for (const z of [-16, -5, 7, 19, 31, 43]) {
-      for (const x of [-7, 7]) {
-        const lamp = new THREE.Group();
-        addCylinder(lamp, 0.12, 0.2, 2.7, darkStone, 0, 1.35, 0);
+    const lanternLights = [];
 
-        const light = new THREE.Mesh(
-          new THREE.SphereGeometry(0.34, 12, 12),
-          lampMat
+    for (const z of [-18, -4, 10, 24, 38, 52]) {
+      for (const x of [-8, 8]) {
+        const lamp = new THREE.Group();
+
+        addCylinder(lamp, 0.12, 0.19, 3, darkStone, 0, 1.5, 0);
+
+        const glow = addSphere(
+          lamp, 0.38, lanternMat, 0, 3.1, 0
         );
-        light.position.y = 2.85;
-        lamp.add(light);
 
         lamp.position.set(x, 0, z);
         scene.add(lamp);
+        lanternLights.push(glow);
       }
     }
 
@@ -535,25 +472,25 @@ function WorldCanvas() {
       color: '#ffffff',
       roughness: 1,
       transparent: true,
-      opacity: 0.84
+      opacity: 0.82
     });
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 12; i++) {
       const cloud = new THREE.Group();
 
       for (let j = 0; j < 5; j++) {
         const puff = new THREE.Mesh(
-          new THREE.SphereGeometry(1.6 + Math.random() * 0.7, 12, 10),
+          new THREE.SphereGeometry(1.7 + Math.random() * 0.6, 14, 12),
           cloudMat
         );
-        puff.position.set(j * 1.6, Math.random() * 0.6, 0);
+        puff.position.set(j * 1.6, Math.random() * 0.5, 0);
         cloud.add(puff);
       }
 
       cloud.position.set(
-        (Math.random() - 0.5) * 180,
-        23 + Math.random() * 24,
-        -35 - Math.random() * 100
+        (Math.random() - 0.5) * 170,
+        24 + Math.random() * 23,
+        -30 - Math.random() * 100
       );
 
       scene.add(cloud);
@@ -562,70 +499,79 @@ function WorldCanvas() {
 
     // SUN
     const sunSphere = new THREE.Mesh(
-      new THREE.SphereGeometry(7, 24, 24),
-      new THREE.MeshBasicMaterial({ color: '#fff0c4' })
+      new THREE.SphereGeometry(6, 32, 32),
+      new THREE.MeshBasicMaterial({ color: '#fff0ca' })
     );
-    sunSphere.position.set(-75, 65, -125);
+    sunSphere.position.set(-70, 62, -110);
     scene.add(sunSphere);
 
-    // CHARACTER
+    // MAGIC PARTICLES
+    const particleCount = 180;
+    const particlePositions = new Float32Array(particleCount * 3);
+
+    for (let i = 0; i < particleCount; i++) {
+      particlePositions[i * 3] = (Math.random() - 0.5) * 95;
+      particlePositions[i * 3 + 1] = Math.random() * 15 + 1;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 95 - 15;
+    }
+
+    const particleGeometry = new THREE.BufferGeometry();
+    particleGeometry.setAttribute(
+      'position',
+      new THREE.BufferAttribute(particlePositions, 3)
+    );
+
+    const particles = new THREE.Points(
+      particleGeometry,
+      new THREE.PointsMaterial({
+        color: '#ffe5a5',
+        size: 0.13,
+        transparent: true,
+        opacity: 0.8,
+        sizeAttenuation: true
+      })
+    );
+    scene.add(particles);
+
+    // CHARACTER SHOWCASE
     const character = createCharacter3D();
-    character.group.position.set(0, 0, 12);
-    character.group.scale.setScalar(0.95);
+
+    character.group.position.set(0, 0, 7);
+    character.group.scale.setScalar(1.65);
+    character.group.rotation.y = Math.PI;
+
     scene.add(character.group);
+    character.setMovement('idle');
 
-    // KEYBOARD CONTROLS
-    const keys = {};
+    // CHARACTER NEVER MOVES IN LOBBY
+    // No WASD or jump controls are registered here.
 
-    const onKeyDown = (event) => {
-      if (
-        event.target instanceof HTMLElement &&
-        ['INPUT', 'TEXTAREA'].includes(event.target.tagName)
-      ) return;
-
-      const key = event.key.toLowerCase();
-
-      if (
-        ['w', 'a', 's', 'd', 'arrowup', 'arrowdown',
-          'arrowleft', 'arrowright', ' '].includes(key)
-      ) {
-        event.preventDefault();
-      }
-
-      keys[key] = true;
-    };
-
-    const onKeyUp = (event) => {
-      keys[event.key.toLowerCase()] = false;
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
-
-    const movement = new THREE.Vector3();
-    const cameraTarget = new THREE.Vector3();
-    const cameraDesired = new THREE.Vector3();
-
-    let jumpHeight = 0;
-    let jumpVelocity = 0;
-    let isJumping = false;
-
-    // RESIZE
-    const resize = () => {
+    // RESPONSIVE CAMERA
+    function resize() {
       const width = el.clientWidth || window.innerWidth;
       const height = el.clientHeight || window.innerHeight;
 
       camera.aspect = width / height;
+
+      if (width < 620) {
+        camera.position.set(0, 7, 25);
+        camera.fov = 48;
+      } else {
+        camera.position.set(0, 6.5, 22);
+        camera.fov = 46;
+      }
+
       camera.updateProjectionMatrix();
+      camera.lookAt(0, 3.2, -7);
       renderer.setSize(width, height, false);
-    };
+    }
 
     resize();
 
     const observer = new ResizeObserver(resize);
     observer.observe(el);
 
-    // GAME LOOP
+    // ANIMATION
     const clock = new THREE.Clock();
     let raf;
 
@@ -633,93 +579,48 @@ function WorldCanvas() {
       raf = requestAnimationFrame(animate);
 
       const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsed = clock.elapsedTime;
+      const time = clock.elapsedTime;
 
-      movement.set(0, 0, 0);
+      // Keep character stationary with idle animation
+      character.setMovement('idle');
+      character.update(time, delta);
 
-      if (keys.w || keys.arrowup) movement.z -= 1;
-      if (keys.s || keys.arrowdown) movement.z += 1;
-      if (keys.a || keys.arrowleft) movement.x -= 1;
-      if (keys.d || keys.arrowright) movement.x += 1;
+      // Moving clouds
+      clouds.forEach((cloud, index) => {
+        cloud.position.x += 0.45 * delta;
 
-      const moving = movement.lengthSq() > 0;
-      const running = keys.shift;
-
-      if (moving) {
-        movement.normalize();
-
-        const speed = running ? 10 : 5;
-
-        character.group.position.x += movement.x * speed * delta;
-        character.group.position.z += movement.z * speed * delta;
-
-        character.group.rotation.y = Math.atan2(
-          movement.x,
-          movement.z
-        );
-
-        if (!isJumping) {
-          character.setMovement(running ? 'run' : 'walk');
+        if (cloud.position.x > 95) {
+          cloud.position.x = -95;
         }
-      } else if (!isJumping) {
-        character.setMovement('idle');
-      }
 
-      character.group.position.x = THREE.MathUtils.clamp(
-        character.group.position.x, -65, 65
-      );
-
-      character.group.position.z = THREE.MathUtils.clamp(
-        character.group.position.z, -90, 65
-      );
-
-      if (keys[' '] && !isJumping) {
-        isJumping = true;
-        jumpVelocity = 7;
-        character.setMovement('jump');
-      }
-
-      if (isJumping) {
-        jumpHeight += jumpVelocity * delta;
-        jumpVelocity -= 17 * delta;
-
-        if (jumpHeight <= 0) {
-          jumpHeight = 0;
-          isJumping = false;
-        }
-      }
-
-      character.group.position.y = jumpHeight;
-      character.update(elapsed, delta);
-
-      // THIRD-PERSON CAMERA
-      cameraTarget.set(
-        character.group.position.x,
-        2.2,
-        character.group.position.z - 4
-      );
-
-      cameraDesired.set(
-        character.group.position.x,
-        8.5,
-        character.group.position.z + 17
-      );
-
-      camera.position.lerp(cameraDesired, Math.min(delta * 3, 1));
-      camera.lookAt(cameraTarget);
-
-      // ANIMATED ENVIRONMENT
-      clouds.forEach((cloud) => {
-        cloud.position.x += 0.65 * delta;
-        if (cloud.position.x > 100) cloud.position.x = -100;
+        cloud.position.y += Math.sin(time * 0.3 + index) * 0.001;
       });
 
+      // Gentle tree movement
       trees.forEach((tree, index) => {
-        tree.rotation.z = Math.sin(elapsed * 0.7 + index) * 0.012;
+        tree.rotation.z = Math.sin(time * 0.55 + index) * 0.009;
       });
 
+      // Waterfall animation
       waterfalls.forEach((fall, index) => {
-        fall.position.y += Math.sin(elapsed * 3 + index) * 0.001;
+        fall.position.y += Math.sin(time * 3 + index) * 0.0015;
+        fall.material.opacity = 0.7 + Math.sin(time * 2 + index) * 0.06;
+      });
+
+      // Magic particles float
+      const positions = particleGeometry.attributes.position.array;
+
+      for (let i = 0; i < particleCount; i++) {
+        positions[i * 3 + 1] += Math.sin(time + i) * 0.0015;
+      }
+
+      particleGeometry.attributes.position.needsUpdate = true;
+
+      // Lantern glow
+      lanternLights.forEach((light, index) => {
+        light.scale.setScalar(
+          1 + Math.sin(time * 2 + index) * 0.07
+        );
       });
 
       renderer.render(scene, camera);
@@ -732,17 +633,14 @@ function WorldCanvas() {
       cancelAnimationFrame(raf);
       observer.disconnect();
 
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
-
       character.dispose();
 
       scene.traverse((object) => {
-        if (object.isMesh) {
+        if (object.isMesh || object.isPoints) {
           object.geometry?.dispose();
 
           if (Array.isArray(object.material)) {
-            object.material.forEach(material => material.dispose());
+            object.material.forEach(m => m.dispose());
           } else {
             object.material?.dispose();
           }
@@ -764,7 +662,7 @@ function WorldCanvas() {
         minHeight: '100%',
         overflow: 'hidden'
       }}
-      aria-label="BESTIEVERSE Fantasy Kingdom"
+      aria-label="BESTIEVERSE Lobby Showcase"
     />
   );
 }
