@@ -5,11 +5,12 @@ import {
   Gift, Users, UserPlus, Trophy, CalendarDays, Shield,
   ShoppingBag, WandSparkles, PawPrint, Shirt, Globe2,
   Gamepad2, Play, Volume2, VolumeX, MessageCircle,
-  Send, X, ChevronDown, Menu, UserRound
+  Send, X, ChevronDown, Menu, UserRound, Sparkles,
+  Star, Zap, Heart, Swords
 } from 'lucide-react';
 import WorldCanvas from './WorldCanvas.jsx';
 
-function PremiumIcon({ Icon, size = 22 }) {
+function PremiumIcon({ Icon, size = 21 }) {
   return (
     <span className="bv-icon-frame">
       <Icon size={size} strokeWidth={1.8} />
@@ -17,7 +18,11 @@ function PremiumIcon({ Icon, size = 22 }) {
   );
 }
 
-export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }) {
+export default function Lobby({
+  name = 'Bestie',
+  gender = 'Custom',
+  onNavigate
+}) {
   const player = name || 'Bestie';
 
   const [chatOpen, setChatOpen] = useState(false);
@@ -25,17 +30,21 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
   const [menuOpen, setMenuOpen] = useState(false);
   const [sound, setSound] = useState(false);
   const [chatText, setChatText] = useState('');
+  const [selectedMode, setSelectedMode] = useState('Friendship Kingdom');
 
   const [messages, setMessages] = useState([
-    { user: 'SYSTEM', text: 'Welcome to Friendship Kingdom!' }
+    {
+      user: 'SYSTEM',
+      text: 'Welcome to Friendship Kingdom! ✨'
+    }
   ]);
 
-  const [squad] = useState([
-    { id: 1, name: player, leader: true, ready: true },
-    { id: 2, name: 'Empty Slot', leader: false, ready: false },
-    { id: 3, name: 'Empty Slot', leader: false, ready: false },
-    { id: 4, name: 'Empty Slot', leader: false, ready: false }
-  ]);
+  const squad = [
+    { id: 1, name: player, leader: true },
+    { id: 2, name: 'Empty Slot' },
+    { id: 3, name: 'Empty Slot' },
+    { id: 4, name: 'Empty Slot' }
+  ];
 
   const navigate = (page) => {
     onNavigate?.(page);
@@ -45,6 +54,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
   const sendMessage = (e) => {
     e.preventDefault();
+
     if (!chatText.trim()) return;
 
     setMessages(old => [
@@ -74,14 +84,15 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
   ];
 
   const css = `
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     .bv-pro {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      width: 100vw;
-      height: 100vh;
+      width: 100%;
       height: 100dvh;
       overflow: hidden;
       background: #07101d;
@@ -90,45 +101,9 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       isolation: isolate;
     }
 
-    .bv-pro button { font: inherit; color: inherit; }
-
-    .bv-icon-frame {
-      width: 39px;
-      height: 39px;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-      position: relative;
-      border-radius: 11px;
-      color: #ffe1a0;
-      background: linear-gradient(145deg,#49346d,#171c35 52%,#101629);
-      border: 1px solid rgba(229,190,255,.55);
-      box-shadow:
-        inset 0 1px 2px #ffffff35,
-        inset 0 -4px 9px #080b1caa,
-        0 3px 10px #0008,
-        0 0 12px #9860ff22;
-      transition: .22s;
-    }
-
-    .bv-icon-frame::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 8px;
-      border: 1px solid #f4d69a30;
-      pointer-events: none;
-    }
-
-    .bv-icon-frame svg {
-      filter: drop-shadow(0 0 5px #c99aff88);
-    }
-
-    .bv-pro button:hover .bv-icon-frame {
-      transform: translateY(-3px) scale(1.07);
-      color: white;
-      border-color: #ffe3a5;
-      box-shadow: 0 0 22px #9461ff66, 0 6px 14px #0009;
+    .bv-pro button {
+      font: inherit;
+      color: inherit;
     }
 
     .bv-pro-world {
@@ -150,16 +125,72 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       z-index: 1;
       pointer-events: none;
       background:
-        linear-gradient(180deg,rgba(3,9,20,.78),transparent 24%,transparent 65%,rgba(3,8,18,.88)),
-        linear-gradient(90deg,rgba(3,8,18,.56),transparent 34%,transparent 68%,rgba(3,8,18,.48));
+        linear-gradient(
+          180deg,
+          rgba(3,8,20,.75),
+          transparent 25%,
+          transparent 63%,
+          rgba(3,8,18,.88)
+        ),
+        linear-gradient(
+          90deg,
+          rgba(3,8,18,.55),
+          transparent 32%,
+          transparent 68%,
+          rgba(3,8,18,.52)
+        );
     }
+
+    .bv-icon-frame {
+      width: 39px;
+      height: 39px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border-radius: 11px;
+      color: #ffe1a0;
+      background: linear-gradient(
+        145deg,
+        #49346d,
+        #171c35 52%,
+        #101629
+      );
+      border: 1px solid rgba(229,190,255,.55);
+      box-shadow:
+        inset 0 1px 2px #ffffff35,
+        inset 0 -4px 9px #080b1caa,
+        0 3px 10px #0008;
+      transition: .22s;
+    }
+
+    .bv-icon-frame::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 8px;
+      border: 1px solid #f4d69a30;
+      pointer-events: none;
+    }
+
+    .bv-icon-frame svg {
+      filter: drop-shadow(0 0 5px #c99aff88);
+    }
+
+    .bv-pro button:hover .bv-icon-frame {
+      transform: translateY(-2px) scale(1.05);
+      color: white;
+      border-color: #ffe3a5;
+    }
+
+    /* TOP BAR */
 
     .bv-pro-top {
       position: absolute;
       z-index: 5;
-      top: 16px;
-      left: 18px;
-      right: 18px;
+      top: 15px;
+      left: 17px;
+      right: 17px;
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
@@ -172,7 +203,11 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       gap: 11px;
       min-width: 210px;
       padding: 9px 15px 9px 9px;
-      background: linear-gradient(120deg,rgba(20,34,53,.96),rgba(9,17,31,.82));
+      background: linear-gradient(
+        120deg,
+        rgba(20,34,53,.96),
+        rgba(9,17,31,.88)
+      );
       border: 1px solid rgba(227,197,139,.65);
       border-radius: 12px;
       box-shadow: 0 5px 25px #0008;
@@ -181,7 +216,6 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
     .bv-pro-avatar {
       width: 54px;
       height: 54px;
-      flex-shrink: 0;
       display: grid;
       place-items: center;
       border-radius: 10px;
@@ -190,8 +224,16 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       font-size: 27px;
     }
 
-    .bv-pro-player-name { font-size: 15px; font-weight: 900; }
-    .bv-pro-level { font-size: 10px; color: #f3d69a; margin-top: 5px; }
+    .bv-pro-player-name {
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .bv-pro-level {
+      font-size: 10px;
+      color: #f3d69a;
+      margin-top: 5px;
+    }
 
     .bv-pro-xp {
       height: 5px;
@@ -243,7 +285,10 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       cursor: pointer;
     }
 
-    .bv-pro-top-tools { display: flex; gap: 7px; }
+    .bv-pro-top-tools {
+      display: flex;
+      gap: 7px;
+    }
 
     .bv-pro-tool {
       width: 45px;
@@ -252,27 +297,31 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       place-items: center;
       border: 1px solid #d9c18c77;
       border-radius: 11px;
-      background: linear-gradient(145deg,rgba(35,30,60,.96),rgba(10,18,31,.96));
-      box-shadow: inset 0 1px 2px #ffffff25, 0 5px 15px #0008;
+      background: linear-gradient(
+        145deg,
+        rgba(35,30,60,.96),
+        rgba(10,18,31,.96)
+      );
+      box-shadow: 0 5px 15px #0008;
       cursor: pointer;
       transition: .2s;
     }
 
     .bv-pro-tool svg {
       color: #f5dba8;
-      filter: drop-shadow(0 0 5px #b78aff88);
     }
 
     .bv-pro-tool:hover {
       transform: translateY(-3px);
       border-color: #ffe0a0;
-      box-shadow: 0 0 18px #a66cff88, 0 5px 15px #0009;
     }
+
+    /* BRAND */
 
     .bv-pro-brand {
       position: absolute;
       z-index: 2;
-      top: 94px;
+      top: 93px;
       left: 50%;
       transform: translateX(-50%);
       font-size: clamp(18px,2.5vw,29px);
@@ -282,6 +331,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       text-shadow: 0 3px 18px #000,0 0 24px #e4b76877;
       white-space: nowrap;
       pointer-events: none;
+      text-align: center;
     }
 
     .bv-pro-brand small {
@@ -293,19 +343,26 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       margin-top: 5px;
     }
 
+    /* SIDE NAVIGATION */
+
     .bv-pro-side {
       position: absolute;
       z-index: 4;
       top: 50%;
-      transform: translateY(-48%);
+      transform: translateY(-43%);
       display: flex;
       flex-direction: column;
       gap: 9px;
       width: 106px;
     }
 
-    .bv-pro-left { left: 17px; }
-    .bv-pro-right { right: 17px; }
+    .bv-pro-left {
+      left: 17px;
+    }
+
+    .bv-pro-right {
+      right: 17px;
+    }
 
     .bv-pro-nav {
       min-height: 66px;
@@ -317,8 +374,12 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       gap: 5px;
       border: 1px solid rgba(230,202,151,.48);
       border-radius: 12px;
-      background: linear-gradient(145deg,rgba(29,28,52,.96),rgba(8,14,25,.94));
-      box-shadow: inset 0 1px 2px #ffffff20, 0 5px 16px #0008;
+      background: linear-gradient(
+        145deg,
+        rgba(29,28,52,.96),
+        rgba(8,14,25,.94)
+      );
+      box-shadow: 0 5px 16px #0008;
       cursor: pointer;
       transition: .2s;
     }
@@ -326,7 +387,6 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
     .bv-pro-nav:hover {
       transform: translateY(-3px) scale(1.035);
       border-color: #ffe1a0;
-      box-shadow: 0 0 18px #a66cff66, 0 7px 20px #0009;
       background: linear-gradient(145deg,#44315e,#111a30);
     }
 
@@ -337,15 +397,15 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       color: #f8e4bd;
     }
 
-    /* SQUAD PANEL */
+    /* SQUAD */
 
     .bv-squad {
       position: absolute;
       z-index: 4;
       left: 135px;
       top: 50%;
-      transform: translateY(-50%);
-      width: 205px;
+      transform: translateY(-45%);
+      width: 195px;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -385,11 +445,13 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       place-items: center;
       border-radius: 8px;
       background: linear-gradient(140deg,#d9c18d,#77619b);
-      color: white;
       font-size: 18px;
     }
 
-    .bv-squad-info { flex: 1; min-width: 0; }
+    .bv-squad-info {
+      flex: 1;
+      min-width: 0;
+    }
 
     .bv-squad-name {
       font-size: 11px;
@@ -416,13 +478,136 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       place-items: center;
     }
 
-    .bv-squad-invite:hover {
-      background: #e8c88d33;
+    /* CHARACTER SHOWCASE */
+
+    .bv-character-stage {
+      position: absolute;
+      z-index: 2;
+      left: 50%;
+      bottom: 115px;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 105px;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
+
+    .bv-character-ring {
+      position: absolute;
+      width: 190px;
+      height: 44px;
+      bottom: 3px;
+      border: 2px solid #e8c78b;
+      border-radius: 50%;
+      box-shadow:
+        0 0 12px #d5a8ff,
+        0 0 35px #9c67ff88,
+        inset 0 0 18px #9c67ff55;
+      animation: bv-ring 3s ease-in-out infinite;
+    }
+
+    .bv-character-light {
+      position: absolute;
+      bottom: 0;
+      width: 190px;
+      height: 75px;
+      border-radius: 50%;
+      background: radial-gradient(
+        ellipse,
+        #a875ff55,
+        #7043c422 45%,
+        transparent 72%
+      );
+      filter: blur(8px);
+    }
+
+    .bv-character-label {
+      position: absolute;
+      bottom: -22px;
+      color: #ffe7ba;
+      font-size: 9px;
+      letter-spacing: 3px;
+      font-weight: 900;
+      text-shadow: 0 2px 8px #000;
+      white-space: nowrap;
+    }
+
+    @keyframes bv-ring {
+      0%,100% {
+        transform: scaleX(.94);
+        opacity: .65;
+      }
+      50% {
+        transform: scaleX(1.06);
+        opacity: 1;
+      }
+    }
+
+    /* PET COMPANION */
+
+    .bv-pet-card {
+      position: absolute;
+      z-index: 4;
+      right: 145px;
+      bottom: 145px;
+      width: 135px;
+      padding: 12px;
+      border: 1px solid #e8c990aa;
+      border-radius: 13px;
+      text-align: center;
+      background: linear-gradient(
+        145deg,
+        rgba(34,27,58,.94),
+        rgba(8,15,28,.95)
+      );
+      box-shadow: 0 7px 25px #0009,0 0 15px #a879ff22;
+    }
+
+    .bv-pet-icon {
+      font-size: 34px;
+      display: block;
+      margin-bottom: 5px;
+      filter: drop-shadow(0 0 8px #d9b1ff);
+      animation: bv-pet 2.5s ease-in-out infinite;
+    }
+
+    @keyframes bv-pet {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .bv-pet-name {
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffe6b5;
+    }
+
+    .bv-pet-level {
+      font-size: 8px;
+      color: #c9b6ef;
+      margin-top: 5px;
+    }
+
+    .bv-pet-button {
+      margin-top: 9px;
+      width: 100%;
+      padding: 7px;
+      border-radius: 7px;
+      border: 1px solid #c7a6ff88;
+      background: #9d72d52b;
+      color: #f5e7ff;
+      font-size: 9px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* BOTTOM PLAY AREA */
 
     .bv-pro-bottom {
       position: absolute;
-      z-index: 4;
+      z-index: 5;
       bottom: 17px;
       left: 50%;
       transform: translateX(-50%);
@@ -445,6 +630,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       display: flex;
       justify-content: center;
       gap: 10px;
+      width: 100%;
     }
 
     .bv-pro-play {
@@ -460,6 +646,16 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       cursor: pointer;
       box-shadow: 0 0 26px #e9bd7066,0 5px 15px #0008;
       transition: .2s;
+      animation: bv-play-glow 2.5s ease-in-out infinite;
+    }
+
+    @keyframes bv-play-glow {
+      0%,100% {
+        box-shadow: 0 0 15px #e9bd7044,0 5px 15px #0008;
+      }
+      50% {
+        box-shadow: 0 0 32px #ffe3a5aa,0 5px 15px #0008;
+      }
     }
 
     .bv-pro-play:hover {
@@ -502,9 +698,14 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       gap: 6px;
     }
 
-    .bv-pro-bottom-links button:hover { color: white; }
+    .bv-pro-bottom-links button:hover {
+      color: white;
+    }
 
-    .bv-pro-chat,.bv-pro-settings {
+    /* PANELS */
+
+    .bv-pro-chat,
+    .bv-pro-settings {
       position: absolute;
       z-index: 10;
       right: 18px;
@@ -558,20 +759,54 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       text-align: left;
     }
 
-    .bv-pro-mobile { display: none; }
+    .bv-pro-mobile {
+      display: none;
+    }
+
+    /* TABLET */
 
     @media(max-width:900px) {
-      .bv-pro-side { width: 78px; gap: 6px; }
-      .bv-pro-nav { min-height: 59px; }
-      .bv-pro-nav .bv-icon-frame { width: 34px; height: 34px; }
-      .bv-pro-nav span:not(.bv-icon-frame) { font-size: 8px; }
+      .bv-pro-side {
+        width: 78px;
+        gap: 6px;
+      }
+
+      .bv-pro-nav {
+        min-height: 59px;
+      }
+
+      .bv-pro-nav .bv-icon-frame {
+        width: 34px;
+        height: 34px;
+      }
+
       .bv-pro-left { left: 8px; }
       .bv-pro-right { right: 8px; }
-      .bv-pro-bottom { width: min(450px,calc(100% - 190px)); }
-      .bv-pro-profile { min-width: 170px; }
-      .bv-pro-currency { min-width: 90px; padding: 9px; }
-      .bv-squad { left: 90px; width: 155px; }
+
+      .bv-pro-bottom {
+        width: min(450px,calc(100% - 190px));
+      }
+
+      .bv-pro-profile {
+        min-width: 170px;
+      }
+
+      .bv-pro-currency {
+        min-width: 90px;
+        padding: 9px;
+      }
+
+      .bv-squad {
+        left: 90px;
+        width: 145px;
+      }
+
+      .bv-pet-card {
+        right: 90px;
+      }
     }
+
+    /* MOBILE */
 
     @media(max-width:620px) {
       .bv-pro-top {
@@ -595,39 +830,49 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
       .bv-pro-player-name { font-size: 11px; }
       .bv-pro-level { font-size: 8px; }
-      .bv-pro-xp { width: 75px; }
+      .bv-pro-xp { width: 65px; }
 
       .bv-pro-currencies { gap: 4px; }
 
       .bv-pro-currency {
         min-width: 0;
-        padding: 7px;
+        padding: 6px;
         gap: 4px;
         font-size: 9px;
       }
 
-      .bv-pro-add {
-        width: 17px;
-        height: 17px;
+      .bv-pro-currency .bv-icon-frame {
+        width: 25px;
+        height: 25px;
       }
 
-      .bv-pro-top-tools { gap: 4px; }
+      .bv-pro-add {
+        width: 16px;
+        height: 16px;
+      }
+
+      .bv-pro-top-tools { gap: 3px; }
 
       .bv-pro-tool {
-        width: 34px;
-        height: 35px;
+        width: 31px;
+        height: 33px;
       }
 
       .bv-pro-tool svg { width: 15px; }
 
       .bv-pro-brand {
-        top: 67px;
-        font-size: 17px;
+        top: 65px;
+        font-size: 16px;
+        letter-spacing: 3px;
+      }
+
+      .bv-pro-brand small {
+        font-size: 7px;
       }
 
       .bv-pro-side {
         top: 49%;
-        width: 53px;
+        width: 51px;
         gap: 6px;
       }
 
@@ -635,82 +880,108 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       .bv-pro-right { right: 5px; }
 
       .bv-pro-nav {
-        min-height: 49px;
+        min-height: 47px;
         padding: 4px 2px;
         border-radius: 8px;
         gap: 3px;
       }
 
       .bv-pro-nav .bv-icon-frame {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
+        width: 27px;
+        height: 27px;
+        border-radius: 7px;
       }
 
       .bv-pro-nav .bv-icon-frame svg {
-        width: 16px;
-        height: 16px;
+        width: 15px;
+        height: 15px;
       }
 
       .bv-pro-nav span:not(.bv-icon-frame) {
-        font-size: 6.5px;
+        font-size: 6px;
         letter-spacing: 0;
       }
 
       .bv-squad {
         left: 62px;
-        width: 105px;
+        width: 100px;
         gap: 5px;
       }
 
       .bv-squad-title {
-        font-size: 8px;
-        letter-spacing: 1px;
+        font-size: 7px;
+        letter-spacing: .5px;
       }
 
       .bv-squad-slot {
-        min-height: 43px;
+        min-height: 40px;
         padding: 5px;
         gap: 5px;
       }
 
       .bv-squad-avatar {
-        width: 25px;
-        height: 25px;
-        font-size: 13px;
+        width: 23px;
+        height: 23px;
+        font-size: 12px;
       }
 
-      .bv-squad-name { font-size: 8px; }
-      .bv-squad-status { font-size: 7px; }
-      .bv-squad-invite { padding: 4px; }
+      .bv-squad-name { font-size: 7px; }
+      .bv-squad-status { font-size: 6px; }
+      .bv-squad-invite { padding: 3px; }
+
+      .bv-pet-card {
+        right: 62px;
+        bottom: 145px;
+        width: 83px;
+        padding: 7px;
+      }
+
+      .bv-pet-icon { font-size: 25px; }
+      .bv-pet-name { font-size: 8px; }
+      .bv-pet-level { font-size: 6px; }
+      .bv-pet-button { font-size: 7px; padding: 5px; }
+
+      .bv-character-stage {
+        bottom: 108px;
+        width: 150px;
+        height: 75px;
+      }
+
+      .bv-character-ring {
+        width: 125px;
+        height: 30px;
+      }
+
+      .bv-character-label {
+        font-size: 7px;
+      }
 
       .bv-pro-bottom {
-        bottom: 8px;
-        width: calc(100% - 118px);
-        gap: 7px;
+        bottom: 7px;
+        width: calc(100% - 112px);
+        gap: 6px;
       }
 
       .bv-pro-location {
-        font-size: 8px;
+        font-size: 7px;
         letter-spacing: 1px;
         text-align: center;
       }
 
       .bv-pro-play-row {
-        gap: 5px;
-        width: 100%;
+        gap: 4px;
       }
 
       .bv-pro-play {
         min-width: 0;
         flex: 1;
-        padding: 12px 5px;
-        font-size: 14px;
+        padding: 11px 4px;
+        font-size: 13px;
       }
 
       .bv-pro-mode {
-        padding: 9px 7px;
-        font-size: 8px;
+        padding: 8px 5px;
+        font-size: 7px;
       }
 
       .bv-pro-bottom-links {
@@ -719,23 +990,31 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         font-size: 7px;
       }
 
-      .bv-pro-bottom-links svg { width: 13px; }
-      .bv-pro-mobile { display: grid; }
+      .bv-pro-bottom-links svg {
+        width: 12px;
+      }
 
-      .bv-pro-settings,.bv-pro-chat {
-        top: 57px;
+      .bv-pro-mobile {
+        display: grid;
+      }
+
+      .bv-pro-settings,
+      .bv-pro-chat {
+        top: 55px;
         right: 7px;
       }
     }
 
     @media(max-height:540px) {
       .bv-pro-side { gap: 3px; }
-      .bv-pro-nav { min-height: 43px; }
-      .bv-pro-bottom { bottom: 5px; gap: 4px; }
-      .bv-pro-play { padding: 9px 20px; }
-      .bv-pro-brand { top: 72px; }
+      .bv-pro-nav { min-height: 40px; }
+      .bv-pro-bottom { bottom: 4px; gap: 4px; }
+      .bv-pro-play { padding: 8px 15px; }
+      .bv-pro-brand { top: 70px; }
       .bv-squad { gap: 4px; }
-      .bv-squad-slot { min-height: 42px; }
+      .bv-squad-slot { min-height: 38px; }
+      .bv-pet-card { bottom: 110px; }
+      .bv-character-stage { bottom: 85px; }
     }
   `;
 
@@ -749,19 +1028,25 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
       <div className="bv-pro-shade" />
 
-      {/* TOP PROFILE AND CURRENCY */}
+      {/* PLAYER PROFILE */}
 
       <header className="bv-pro-top">
         <div className="bv-pro-profile">
           <div className="bv-pro-avatar">
-            {gender === 'Boy' ? '🧑' : gender === 'Girl' ? '👩' : '✦'}
+            {gender === 'Boy'
+              ? '🧑'
+              : gender === 'Girl'
+                ? '👩'
+                : '✦'}
           </div>
 
           <div>
-            <div className="bv-pro-player-name">{player}</div>
+            <div className="bv-pro-player-name">
+              {player}
+            </div>
 
             <div className="bv-pro-level">
-              <Crown size={11} style={{ verticalAlign: 'middle' }} />
+              <Crown size={11} />
               {' '}LEVEL 1 · EXPLORER
             </div>
 
@@ -773,7 +1058,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
         <div className="bv-pro-currencies">
           <div className="bv-pro-currency">
-            <PremiumIcon Icon={Coins} size={20} />
+            <PremiumIcon Icon={Coins} size={19} />
             0
             <button className="bv-pro-add" title="Get coins">
               <Plus size={14} />
@@ -781,7 +1066,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
           </div>
 
           <div className="bv-pro-currency">
-            <PremiumIcon Icon={Gem} size={20} />
+            <PremiumIcon Icon={Gem} size={19} />
             0
             <button className="bv-pro-add" title="Get gems">
               <Plus size={14} />
@@ -824,14 +1109,14 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         </div>
       </header>
 
-      {/* BRAND */}
+      {/* GAME TITLE */}
 
       <div className="bv-pro-brand">
         BESTIEVERSE
         <small>THE FRIENDSHIP KINGDOM</small>
       </div>
 
-      {/* LEFT NAVIGATION */}
+      {/* LEFT MENU */}
 
       <aside className="bv-pro-side bv-pro-left">
         {leftItems.map(([Icon, label, page]) => (
@@ -846,7 +1131,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         ))}
       </aside>
 
-      {/* RIGHT NAVIGATION */}
+      {/* RIGHT MENU */}
 
       <aside className="bv-pro-side bv-pro-right">
         {rightItems.map(([Icon, label, page]) => (
@@ -861,21 +1146,17 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         ))}
       </aside>
 
-      {/* FOUR PLAYER SQUAD */}
+      {/* SQUAD */}
 
       <aside className="bv-squad">
         <div className="bv-squad-title">
-          ✦ YOUR SQUAD · {squad.filter(member => member.name !== 'Empty Slot').length}/4
+          ✦ YOUR SQUAD · 1/4
         </div>
 
-        {squad.map((member) => (
+        {squad.map(member => (
           <div className="bv-squad-slot" key={member.id}>
             <div className="bv-squad-avatar">
-              {member.leader
-                ? '👑'
-                : member.name === 'Empty Slot'
-                  ? '+'
-                  : '👤'}
+              {member.leader ? '👑' : '+'}
             </div>
 
             <div className="bv-squad-info">
@@ -884,13 +1165,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
               </div>
 
               <div className="bv-squad-status">
-                {member.leader
-                  ? 'TEAM LEADER'
-                  : member.name === 'Empty Slot'
-                    ? 'EMPTY SLOT'
-                    : member.ready
-                      ? 'READY'
-                      : 'NOT READY'}
+                {member.leader ? 'TEAM LEADER' : 'EMPTY SLOT'}
               </div>
             </div>
 
@@ -900,14 +1175,41 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
                 title="Invite friends"
                 onClick={() => navigate('Friends')}
               >
-                <UserPlus size={16} />
+                <UserPlus size={15} />
               </button>
             )}
           </div>
         ))}
       </aside>
 
-      {/* PLAY AND WORLD SELECTION */}
+      {/* CHARACTER DISPLAY LIGHT */}
+
+      <div className="bv-character-stage">
+        <div className="bv-character-light" />
+        <div className="bv-character-ring" />
+        <div className="bv-character-label">
+          YOUR KINGDOM · YOUR STORY
+        </div>
+      </div>
+
+      {/* PET COMPANION */}
+
+      <div className="bv-pet-card">
+        <span className="bv-pet-icon">🐈</span>
+        <div className="bv-pet-name">MYSTIC CAT</div>
+        <div className="bv-pet-level">
+          <Star size={10} /> COMPANION LEVEL 1
+        </div>
+
+        <button
+          className="bv-pet-button"
+          onClick={() => navigate('Pets')}
+        >
+          <PawPrint size={11} /> PET DETAILS
+        </button>
+      </div>
+
+      {/* PLAY SECTION */}
 
       <section className="bv-pro-bottom">
         <div className="bv-pro-location">
@@ -919,21 +1221,22 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
             className="bv-pro-mode"
             onClick={() => navigate('Worlds')}
           >
-            WORLD SELECT <ChevronDown size={13} />
+            WORLD SELECT <ChevronDown size={12} />
           </button>
 
           <button
             className="bv-pro-play"
             onClick={() => navigate('Worlds')}
           >
-            <Play size={18} fill="currentColor" /> PLAY
+            <Play size={17} fill="currentColor" />
+            {' '}PLAY
           </button>
 
           <button
             className="bv-pro-mode"
             onClick={() => navigate('Friends')}
           >
-            PARTY <Users size={13} />
+            PARTY <Users size={12} />
           </button>
         </div>
 
@@ -984,7 +1287,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         </div>
       )}
 
-      {/* SETTINGS PANEL */}
+      {/* SETTINGS */}
 
       {settingsOpen && (
         <div className="bv-pro-settings">
@@ -1029,7 +1332,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
         </div>
       )}
 
-      {/* KINGDOM CHAT */}
+      {/* CHAT */}
 
       {chatOpen && (
         <div className="bv-pro-chat">
@@ -1054,10 +1357,10 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
           </div>
 
           <div className="bv-pro-chat-list">
-            {messages.map((m, i) => (
-              <div className="bv-pro-message" key={i}>
-                <b>{m.user}: </b>
-                {m.text}
+            {messages.map((message, index) => (
+              <div className="bv-pro-message" key={index}>
+                <b>{message.user}: </b>
+                {message.text}
               </div>
             ))}
           </div>
