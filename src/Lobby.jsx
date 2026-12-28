@@ -18,16 +18,24 @@ function PremiumIcon({ Icon, size = 22 }) {
 }
 
 export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }) {
+  const player = name || 'Bestie';
+
   const [chatOpen, setChatOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [sound, setSound] = useState(false);
   const [chatText, setChatText] = useState('');
+
   const [messages, setMessages] = useState([
     { user: 'SYSTEM', text: 'Welcome to Friendship Kingdom!' }
   ]);
 
-  const player = name || 'Bestie';
+  const [squad] = useState([
+    { id: 1, name: player, leader: true, ready: true },
+    { id: 2, name: 'Empty Slot', leader: false, ready: false },
+    { id: 3, name: 'Empty Slot', leader: false, ready: false },
+    { id: 4, name: 'Empty Slot', leader: false, ready: false }
+  ]);
 
   const navigate = (page) => {
     onNavigate?.(page);
@@ -38,7 +46,12 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
   const sendMessage = (e) => {
     e.preventDefault();
     if (!chatText.trim()) return;
-    setMessages(old => [...old, { user: player, text: chatText.trim() }]);
+
+    setMessages(old => [
+      ...old,
+      { user: player, text: chatText.trim() }
+    ]);
+
     setChatText('');
   };
 
@@ -79,7 +92,6 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
     .bv-pro button { font: inherit; color: inherit; }
 
-    /* PREMIUM ICON SYSTEM */
     .bv-icon-frame {
       width: 39px;
       height: 39px;
@@ -89,15 +101,14 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       position: relative;
       border-radius: 11px;
       color: #ffe1a0;
-      background:
-        linear-gradient(145deg, #49346d 0%, #171c35 52%, #101629 100%);
+      background: linear-gradient(145deg,#49346d,#171c35 52%,#101629);
       border: 1px solid rgba(229,190,255,.55);
       box-shadow:
         inset 0 1px 2px #ffffff35,
         inset 0 -4px 9px #080b1caa,
         0 3px 10px #0008,
         0 0 12px #9860ff22;
-      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      transition: .22s;
     }
 
     .bv-icon-frame::before {
@@ -115,13 +126,9 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
     .bv-pro button:hover .bv-icon-frame {
       transform: translateY(-3px) scale(1.07);
-      color: #ffffff;
+      color: white;
       border-color: #ffe3a5;
-      box-shadow:
-        inset 0 1px 3px #ffffff55,
-        0 0 10px #d1a0ff88,
-        0 0 22px #9461ff66,
-        0 6px 14px #0009;
+      box-shadow: 0 0 22px #9461ff66, 0 6px 14px #0009;
     }
 
     .bv-pro-world {
@@ -185,6 +192,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
 
     .bv-pro-player-name { font-size: 15px; font-weight: 900; }
     .bv-pro-level { font-size: 10px; color: #f3d69a; margin-top: 5px; }
+
     .bv-pro-xp {
       height: 5px;
       width: 115px;
@@ -193,7 +201,12 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       background: #ffffff30;
       overflow: hidden;
     }
-    .bv-pro-xp > div { width: 8%; height: 100%; background: #f1d18d; }
+
+    .bv-pro-xp > div {
+      width: 8%;
+      height: 100%;
+      background: #f1d18d;
+    }
 
     .bv-pro-currencies {
       display: flex;
@@ -228,7 +241,6 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       background: linear-gradient(145deg,#ffe5ad,#b98742);
       color: #182030 !important;
       cursor: pointer;
-      box-shadow: 0 0 10px #e8bd6870;
     }
 
     .bv-pro-top-tools { display: flex; gap: 7px; }
@@ -308,7 +320,7 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       background: linear-gradient(145deg,rgba(29,28,52,.96),rgba(8,14,25,.94));
       box-shadow: inset 0 1px 2px #ffffff20, 0 5px 16px #0008;
       cursor: pointer;
-      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+      transition: .2s;
     }
 
     .bv-pro-nav:hover {
@@ -323,6 +335,89 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       font-weight: 900;
       letter-spacing: .7px;
       color: #f8e4bd;
+    }
+
+    /* SQUAD PANEL */
+
+    .bv-squad {
+      position: absolute;
+      z-index: 4;
+      left: 135px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 205px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bv-squad-title {
+      color: #ffe3ad;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 8px #000;
+    }
+
+    .bv-squad-slot {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px;
+      min-height: 59px;
+      border: 1px solid #e7c99088;
+      border-radius: 10px;
+      background: linear-gradient(120deg,#1c2942ed,#0a1223ed);
+      box-shadow: 0 5px 15px #0008;
+      transition: .2s;
+    }
+
+    .bv-squad-slot:hover {
+      border-color: #ffe3ad;
+      background: linear-gradient(120deg,#34304fed,#101c32ed);
+    }
+
+    .bv-squad-avatar {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: linear-gradient(140deg,#d9c18d,#77619b);
+      color: white;
+      font-size: 18px;
+    }
+
+    .bv-squad-info { flex: 1; min-width: 0; }
+
+    .bv-squad-name {
+      font-size: 11px;
+      font-weight: 900;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bv-squad-status {
+      font-size: 9px;
+      color: #a9d9b1;
+      margin-top: 4px;
+    }
+
+    .bv-squad-invite {
+      border: 1px solid #e8c88d;
+      background: #ffffff12;
+      border-radius: 7px;
+      padding: 7px;
+      cursor: pointer;
+      color: #ffe2a7;
+      display: grid;
+      place-items: center;
+    }
+
+    .bv-squad-invite:hover {
+      background: #e8c88d33;
     }
 
     .bv-pro-bottom {
@@ -346,7 +441,11 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       text-shadow: 0 2px 10px #000;
     }
 
-    .bv-pro-play-row { display: flex; justify-content: center; gap: 10px; }
+    .bv-pro-play-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
 
     .bv-pro-play {
       min-width: 190px;
@@ -363,7 +462,10 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       transition: .2s;
     }
 
-    .bv-pro-play:hover { filter: brightness(1.15); transform: translateY(-3px); }
+    .bv-pro-play:hover {
+      filter: brightness(1.15);
+      transform: translateY(-3px);
+    }
 
     .bv-pro-mode {
       padding: 13px 17px;
@@ -468,38 +570,162 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       .bv-pro-bottom { width: min(450px,calc(100% - 190px)); }
       .bv-pro-profile { min-width: 170px; }
       .bv-pro-currency { min-width: 90px; padding: 9px; }
+      .bv-squad { left: 90px; width: 155px; }
     }
 
     @media(max-width:620px) {
-      .bv-pro-top { top: 7px; left: 7px; right: 7px; align-items: flex-start; }
-      .bv-pro-profile { min-width: 0; padding: 6px; gap: 6px; }
-      .bv-pro-avatar { width: 39px; height: 39px; font-size: 20px; }
+      .bv-pro-top {
+        top: 7px;
+        left: 7px;
+        right: 7px;
+        align-items: flex-start;
+      }
+
+      .bv-pro-profile {
+        min-width: 0;
+        padding: 6px;
+        gap: 6px;
+      }
+
+      .bv-pro-avatar {
+        width: 39px;
+        height: 39px;
+        font-size: 20px;
+      }
+
       .bv-pro-player-name { font-size: 11px; }
       .bv-pro-level { font-size: 8px; }
       .bv-pro-xp { width: 75px; }
+
       .bv-pro-currencies { gap: 4px; }
-      .bv-pro-currency { min-width: 0; padding: 7px; gap: 4px; font-size: 9px; }
-      .bv-pro-add { width: 17px; height: 17px; }
+
+      .bv-pro-currency {
+        min-width: 0;
+        padding: 7px;
+        gap: 4px;
+        font-size: 9px;
+      }
+
+      .bv-pro-add {
+        width: 17px;
+        height: 17px;
+      }
+
       .bv-pro-top-tools { gap: 4px; }
-      .bv-pro-tool { width: 34px; height: 35px; }
+
+      .bv-pro-tool {
+        width: 34px;
+        height: 35px;
+      }
+
       .bv-pro-tool svg { width: 15px; }
-      .bv-pro-brand { top: 67px; font-size: 17px; }
-      .bv-pro-side { top: 49%; width: 53px; gap: 6px; }
+
+      .bv-pro-brand {
+        top: 67px;
+        font-size: 17px;
+      }
+
+      .bv-pro-side {
+        top: 49%;
+        width: 53px;
+        gap: 6px;
+      }
+
       .bv-pro-left { left: 5px; }
       .bv-pro-right { right: 5px; }
-      .bv-pro-nav { min-height: 49px; padding: 4px 2px; border-radius: 8px; gap: 3px; }
-      .bv-pro-nav .bv-icon-frame { width: 28px; height: 28px; border-radius: 8px; }
-      .bv-pro-nav .bv-icon-frame svg { width: 16px; height: 16px; }
-      .bv-pro-nav span:not(.bv-icon-frame) { font-size: 6.5px; letter-spacing: 0; }
-      .bv-pro-bottom { bottom: 8px; width: calc(100% - 118px); gap: 7px; }
-      .bv-pro-location { font-size: 8px; letter-spacing: 1px; text-align: center; }
-      .bv-pro-play-row { gap: 5px; width: 100%; }
-      .bv-pro-play { min-width: 0; flex: 1; padding: 12px 5px; font-size: 14px; }
-      .bv-pro-mode { padding: 9px 7px; font-size: 8px; }
-      .bv-pro-bottom-links { gap: 8px; padding: 7px; font-size: 7px; }
+
+      .bv-pro-nav {
+        min-height: 49px;
+        padding: 4px 2px;
+        border-radius: 8px;
+        gap: 3px;
+      }
+
+      .bv-pro-nav .bv-icon-frame {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+      }
+
+      .bv-pro-nav .bv-icon-frame svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .bv-pro-nav span:not(.bv-icon-frame) {
+        font-size: 6.5px;
+        letter-spacing: 0;
+      }
+
+      .bv-squad {
+        left: 62px;
+        width: 105px;
+        gap: 5px;
+      }
+
+      .bv-squad-title {
+        font-size: 8px;
+        letter-spacing: 1px;
+      }
+
+      .bv-squad-slot {
+        min-height: 43px;
+        padding: 5px;
+        gap: 5px;
+      }
+
+      .bv-squad-avatar {
+        width: 25px;
+        height: 25px;
+        font-size: 13px;
+      }
+
+      .bv-squad-name { font-size: 8px; }
+      .bv-squad-status { font-size: 7px; }
+      .bv-squad-invite { padding: 4px; }
+
+      .bv-pro-bottom {
+        bottom: 8px;
+        width: calc(100% - 118px);
+        gap: 7px;
+      }
+
+      .bv-pro-location {
+        font-size: 8px;
+        letter-spacing: 1px;
+        text-align: center;
+      }
+
+      .bv-pro-play-row {
+        gap: 5px;
+        width: 100%;
+      }
+
+      .bv-pro-play {
+        min-width: 0;
+        flex: 1;
+        padding: 12px 5px;
+        font-size: 14px;
+      }
+
+      .bv-pro-mode {
+        padding: 9px 7px;
+        font-size: 8px;
+      }
+
+      .bv-pro-bottom-links {
+        gap: 8px;
+        padding: 7px;
+        font-size: 7px;
+      }
+
       .bv-pro-bottom-links svg { width: 13px; }
       .bv-pro-mobile { display: grid; }
-      .bv-pro-settings,.bv-pro-chat { top: 57px; right: 7px; }
+
+      .bv-pro-settings,.bv-pro-chat {
+        top: 57px;
+        right: 7px;
+      }
     }
 
     @media(max-height:540px) {
@@ -508,6 +734,8 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       .bv-pro-bottom { bottom: 5px; gap: 4px; }
       .bv-pro-play { padding: 9px 20px; }
       .bv-pro-brand { top: 72px; }
+      .bv-squad { gap: 4px; }
+      .bv-squad-slot { min-height: 42px; }
     }
   `;
 
@@ -518,121 +746,342 @@ export default function Lobby({ name = 'Bestie', gender = 'Custom', onNavigate }
       <div className="bv-pro-world">
         <WorldCanvas />
       </div>
+
       <div className="bv-pro-shade" />
+
+      {/* TOP PROFILE AND CURRENCY */}
 
       <header className="bv-pro-top">
         <div className="bv-pro-profile">
           <div className="bv-pro-avatar">
             {gender === 'Boy' ? '🧑' : gender === 'Girl' ? '👩' : '✦'}
           </div>
+
           <div>
             <div className="bv-pro-player-name">{player}</div>
-            <div className="bv-pro-level"><Crown size={11} style={{verticalAlign:'middle'}}/> LEVEL 1 · EXPLORER</div>
-            <div className="bv-pro-xp"><div /></div>
+
+            <div className="bv-pro-level">
+              <Crown size={11} style={{ verticalAlign: 'middle' }} />
+              {' '}LEVEL 1 · EXPLORER
+            </div>
+
+            <div className="bv-pro-xp">
+              <div />
+            </div>
           </div>
         </div>
 
         <div className="bv-pro-currencies">
           <div className="bv-pro-currency">
-            <PremiumIcon Icon={Coins} size={20}/> 0
-            <button className="bv-pro-add" title="Get coins"><Plus size={14}/></button>
+            <PremiumIcon Icon={Coins} size={20} />
+            0
+            <button className="bv-pro-add" title="Get coins">
+              <Plus size={14} />
+            </button>
           </div>
+
           <div className="bv-pro-currency">
-            <PremiumIcon Icon={Gem} size={20}/> 0
-            <button className="bv-pro-add" title="Get gems"><Plus size={14}/></button>
+            <PremiumIcon Icon={Gem} size={20} />
+            0
+            <button className="bv-pro-add" title="Get gems">
+              <Plus size={14} />
+            </button>
           </div>
         </div>
 
         <div className="bv-pro-top-tools">
-          <button className="bv-pro-tool" title="Notifications" onClick={() => navigate('Events')}><PremiumIcon Icon={Bell}/></button>
-          <button className="bv-pro-tool" title="Mail" onClick={() => navigate('Rewards')}><PremiumIcon Icon={Mail}/></button>
-          <button className="bv-pro-tool" title="Sound" onClick={() => setSound(!sound)}><PremiumIcon Icon={sound ? Volume2 : VolumeX}/></button>
-          <button className="bv-pro-tool" title="Settings" onClick={() => setSettingsOpen(!settingsOpen)}><PremiumIcon Icon={Settings}/></button>
+          <button
+            className="bv-pro-tool"
+            title="Notifications"
+            onClick={() => navigate('Events')}
+          >
+            <PremiumIcon Icon={Bell} />
+          </button>
+
+          <button
+            className="bv-pro-tool"
+            title="Mail"
+            onClick={() => navigate('Rewards')}
+          >
+            <PremiumIcon Icon={Mail} />
+          </button>
+
+          <button
+            className="bv-pro-tool"
+            title="Sound"
+            onClick={() => setSound(!sound)}
+          >
+            <PremiumIcon Icon={sound ? Volume2 : VolumeX} />
+          </button>
+
+          <button
+            className="bv-pro-tool"
+            title="Settings"
+            onClick={() => setSettingsOpen(!settingsOpen)}
+          >
+            <PremiumIcon Icon={Settings} />
+          </button>
         </div>
       </header>
+
+      {/* BRAND */}
 
       <div className="bv-pro-brand">
         BESTIEVERSE
         <small>THE FRIENDSHIP KINGDOM</small>
       </div>
 
+      {/* LEFT NAVIGATION */}
+
       <aside className="bv-pro-side bv-pro-left">
-        {leftItems.map(([Icon,label,page]) => (
-          <button className="bv-pro-nav" key={label} onClick={() => navigate(page)}>
-            <PremiumIcon Icon={Icon}/>
+        {leftItems.map(([Icon, label, page]) => (
+          <button
+            className="bv-pro-nav"
+            key={label}
+            onClick={() => navigate(page)}
+          >
+            <PremiumIcon Icon={Icon} />
             <span>{label}</span>
           </button>
         ))}
       </aside>
+
+      {/* RIGHT NAVIGATION */}
 
       <aside className="bv-pro-side bv-pro-right">
-        {rightItems.map(([Icon,label,page]) => (
-          <button className="bv-pro-nav" key={label} onClick={() => navigate(page)}>
-            <PremiumIcon Icon={Icon}/>
+        {rightItems.map(([Icon, label, page]) => (
+          <button
+            className="bv-pro-nav"
+            key={label}
+            onClick={() => navigate(page)}
+          >
+            <PremiumIcon Icon={Icon} />
             <span>{label}</span>
           </button>
         ))}
       </aside>
 
-      <section className="bv-pro-bottom">
-        <div className="bv-pro-location">✦ FRIENDSHIP KINGDOM ✦</div>
-        <div className="bv-pro-play-row">
-          <button className="bv-pro-mode" onClick={() => navigate('Worlds')}>WORLD SELECT <ChevronDown size={13}/></button>
-          <button className="bv-pro-play" onClick={() => navigate('Worlds')}><Play size={18} fill="currentColor"/> PLAY</button>
-          <button className="bv-pro-mode" onClick={() => navigate('Friends')}>PARTY <Users size={13}/></button>
+      {/* FOUR PLAYER SQUAD */}
+
+      <aside className="bv-squad">
+        <div className="bv-squad-title">
+          ✦ YOUR SQUAD · {squad.filter(member => member.name !== 'Empty Slot').length}/4
         </div>
+
+        {squad.map((member) => (
+          <div className="bv-squad-slot" key={member.id}>
+            <div className="bv-squad-avatar">
+              {member.leader
+                ? '👑'
+                : member.name === 'Empty Slot'
+                  ? '+'
+                  : '👤'}
+            </div>
+
+            <div className="bv-squad-info">
+              <div className="bv-squad-name">
+                {member.name}
+              </div>
+
+              <div className="bv-squad-status">
+                {member.leader
+                  ? 'TEAM LEADER'
+                  : member.name === 'Empty Slot'
+                    ? 'EMPTY SLOT'
+                    : member.ready
+                      ? 'READY'
+                      : 'NOT READY'}
+              </div>
+            </div>
+
+            {!member.leader && (
+              <button
+                className="bv-squad-invite"
+                title="Invite friends"
+                onClick={() => navigate('Friends')}
+              >
+                <UserPlus size={16} />
+              </button>
+            )}
+          </div>
+        ))}
+      </aside>
+
+      {/* PLAY AND WORLD SELECTION */}
+
+      <section className="bv-pro-bottom">
+        <div className="bv-pro-location">
+          ✦ FRIENDSHIP KINGDOM ✦
+        </div>
+
+        <div className="bv-pro-play-row">
+          <button
+            className="bv-pro-mode"
+            onClick={() => navigate('Worlds')}
+          >
+            WORLD SELECT <ChevronDown size={13} />
+          </button>
+
+          <button
+            className="bv-pro-play"
+            onClick={() => navigate('Worlds')}
+          >
+            <Play size={18} fill="currentColor" /> PLAY
+          </button>
+
+          <button
+            className="bv-pro-mode"
+            onClick={() => navigate('Friends')}
+          >
+            PARTY <Users size={13} />
+          </button>
+        </div>
+
         <div className="bv-pro-bottom-links">
-          <button onClick={() => navigate('Games')}><Gamepad2 size={15}/> GAMES</button>
-          <button onClick={() => navigate('Friends')}><Users size={15}/> SOCIAL</button>
-          <button onClick={() => setChatOpen(!chatOpen)}><MessageCircle size={15}/> CHAT</button>
+          <button onClick={() => navigate('Games')}>
+            <Gamepad2 size={15} /> GAMES
+          </button>
+
+          <button onClick={() => navigate('Friends')}>
+            <Users size={15} /> SOCIAL
+          </button>
+
+          <button onClick={() => setChatOpen(!chatOpen)}>
+            <MessageCircle size={15} /> CHAT
+          </button>
         </div>
       </section>
 
+      {/* MOBILE QUICK MENU */}
+
       <button
         className="bv-pro-tool bv-pro-mobile"
-        style={{position:'absolute',zIndex:6,bottom:125,right:7}}
+        style={{
+          position: 'absolute',
+          zIndex: 6,
+          bottom: 125,
+          right: 7
+        }}
         onClick={() => setMenuOpen(!menuOpen)}
         title="Quick menu"
-      ><PremiumIcon Icon={Menu}/></button>
+      >
+        <PremiumIcon Icon={Menu} />
+      </button>
 
       {menuOpen && (
         <div className="bv-pro-settings">
           <b>QUICK MENU</b>
-          {rightItems.map(([Icon,label,page]) => (
-            <button key={label} onClick={() => navigate(page)}><PremiumIcon Icon={Icon} size={17}/>{label}</button>
+
+          {rightItems.map(([Icon, label, page]) => (
+            <button
+              key={label}
+              onClick={() => navigate(page)}
+            >
+              <PremiumIcon Icon={Icon} size={17} />
+              {label}
+            </button>
           ))}
         </div>
       )}
 
+      {/* SETTINGS PANEL */}
+
       {settingsOpen && (
         <div className="bv-pro-settings">
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-            <b><Settings size={17}/> GAME SETTINGS</b>
-            <button style={{width:'auto',margin:0}} onClick={() => setSettingsOpen(false)}><X size={16}/></button>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}
+          >
+            <b>
+              <Settings size={17} /> GAME SETTINGS
+            </b>
+
+            <button
+              style={{ width: 'auto', margin: 0 }}
+              onClick={() => setSettingsOpen(false)}
+            >
+              <X size={16} />
+            </button>
           </div>
-          <button onClick={() => setSound(!sound)}><PremiumIcon Icon={sound ? Volume2 : VolumeX}/> Sound: {sound ? 'ON' : 'OFF'}</button>
-          <button onClick={() => navigate('Settings')}><PremiumIcon Icon={Settings}/> Graphics & controls</button>
-          <button onClick={() => navigate('Profile')}><PremiumIcon Icon={UserRound}/> Player profile</button>
-          <button onClick={() => navigate('Friends')}><PremiumIcon Icon={Shield}/> Account & safety</button>
+
+          <button onClick={() => setSound(!sound)}>
+            <PremiumIcon Icon={sound ? Volume2 : VolumeX} />
+            Sound: {sound ? 'ON' : 'OFF'}
+          </button>
+
+          <button onClick={() => navigate('Settings')}>
+            <PremiumIcon Icon={Settings} />
+            Graphics & controls
+          </button>
+
+          <button onClick={() => navigate('Profile')}>
+            <PremiumIcon Icon={UserRound} />
+            Player profile
+          </button>
+
+          <button onClick={() => navigate('Friends')}>
+            <PremiumIcon Icon={Shield} />
+            Account & safety
+          </button>
         </div>
       )}
 
+      {/* KINGDOM CHAT */}
+
       {chatOpen && (
         <div className="bv-pro-chat">
-          <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
-            <b><MessageCircle size={16}/> KINGDOM CHAT</b>
-            <button className="bv-pro-tool" style={{width:30,height:30}} onClick={() => setChatOpen(false)}><X size={15}/></button>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center'
+            }}
+          >
+            <b>
+              <MessageCircle size={16} /> KINGDOM CHAT
+            </b>
+
+            <button
+              className="bv-pro-tool"
+              style={{ width: 30, height: 30 }}
+              onClick={() => setChatOpen(false)}
+            >
+              <X size={15} />
+            </button>
           </div>
+
           <div className="bv-pro-chat-list">
-            {messages.map((m,i) => (
-              <div className="bv-pro-message" key={i}><b>{m.user}: </b>{m.text}</div>
+            {messages.map((m, i) => (
+              <div className="bv-pro-message" key={i}>
+                <b>{m.user}: </b>
+                {m.text}
+              </div>
             ))}
           </div>
-          <form onSubmit={sendMessage} style={{display:'flex',gap:6}}>
-            <input className="bv-pro-input" value={chatText} onChange={e => setChatText(e.target.value)} placeholder="Write a message..." maxLength={120}/>
-            <button className="bv-pro-tool" type="submit"><Send size={16}/></button>
+
+          <form
+            onSubmit={sendMessage}
+            style={{ display: 'flex', gap: 6 }}
+          >
+            <input
+              className="bv-pro-input"
+              value={chatText}
+              onChange={e => setChatText(e.target.value)}
+              placeholder="Write a message..."
+              maxLength={120}
+            />
+
+            <button className="bv-pro-tool" type="submit">
+              <Send size={16} />
+            </button>
           </form>
-          <small style={{color:'#b9c7d7'}}>Local preview chat · Multiplayer chat not connected yet</small>
+
+          <small style={{ color: '#b9c7d7' }}>
+            Local preview chat · Multiplayer chat not connected yet
+          </small>
         </div>
       )}
     </main>
