@@ -64,13 +64,15 @@ function WorldCanvas() {
     const gold = mat('#d9b56f', 0.34, 0.5);
     const wood = mat('#69442f');
     const trunk = mat('#51392a');
+    const rockMat = mat('#7c8580');
 
     const water = new THREE.MeshPhysicalMaterial({
-      color: '#35aeca',
-      roughness: 0.13,
-      metalness: 0.12,
+      color: '#19bde0',
+      roughness: 0.12,
+      metalness: 0.15,
       clearcoat: 1,
-      clearcoatRoughness: 0.08
+      clearcoatRoughness: 0.05,
+      side: THREE.DoubleSide
     });
 
     const glass = new THREE.MeshStandardMaterial({
@@ -307,46 +309,149 @@ function WorldCanvas() {
     house(43, 39, 0.9, '#5c5965');
     house(29, 57, 0.95, '#7b5149');
 
-    // RIVER
+    // WIDE FLOWING RIVER
     const riverCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-78, 0.18, 48),
-      new THREE.Vector3(-66, 0.18, 26),
-      new THREE.Vector3(-55, 0.18, 2),
-      new THREE.Vector3(-49, 0.18, -20),
-      new THREE.Vector3(-43, 0.18, -48),
-      new THREE.Vector3(-28, 0.18, -75),
-      new THREE.Vector3(-20, 0.18, -105)
+      new THREE.Vector3(-78, 0.22, 48),
+      new THREE.Vector3(-66, 0.22, 26),
+      new THREE.Vector3(-55, 0.22, 2),
+      new THREE.Vector3(-49, 0.22, -20),
+      new THREE.Vector3(-43, 0.22, -48),
+      new THREE.Vector3(-28, 0.22, -75),
+      new THREE.Vector3(-20, 0.22, -105)
     ]);
 
-    const river = new THREE.Mesh(
-      new THREE.TubeGeometry(riverCurve, 190, 4.8, 20, false),
-      water
+    const riverSegments = 220;
+    const riverWidth = 11;
+    const riverGeometry = new THREE.BufferGeometry();
+    const riverVertices = [];
+    const riverIndices = [];
+    const riverUVs = [];
+
+    for (let i = 0; i <= riverSegments; i++) {
+      const t = i / riverSegments;
+      const point = riverCurve.getPointAt(t);
+      const tangent = riverCurve.getTangentAt(t);
+
+      const side = new THREE.Vector3(
+        -tangent.z, 0, tangent.x
+      ).normalize();
+
+      for (const sign of [-1, 1]) {
+        const vertex = point.clone().addScaledVector(
+          side, sign * riverWidth / 2
+        );
+
+        riverVertices.push(vertex.x, vertex.y, vertex.z);
+        riverUVs.push(sign === -1 ? 0 : 1, t * 12);
+      }
+
+      if (i < riverSegments) {
+        const a = i * 2;
+        riverIndices.push(a, a + 1, a + 2);
+        riverIndices.push(a + 1, a + 3, a + 2);
+      }
+    }
+
+    riverGeometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(riverVertices, 3)
     );
+    riverGeometry.setAttribute(
+      'uv',
+      new THREE.Float32BufferAttribute(riverUVs, 2)
+    );
+    riverGeometry.setIndex(riverIndices);
+    riverGeometry.computeVertexNormals();
+
+    const river = new THREE.Mesh(riverGeometry, water);
+    river.receiveShadow = true;
     scene.add(river);
 
-    // WATERFALLS
-    const waterfallMaterial = new THREE.MeshStandardMaterial({
-      color: '#c8f1ff',
-      emissive: '#397da3',
-      emissiveIntensity: 0.28,
+    const riverBasePositions =
+      riverGeometry.attributes.position.array.slice();
+
+    // RIVER FOAM
+    const foamMaterial = new THREE.MeshBasicMaterial({
+      color: '#d9faff',
       transparent: true,
-      opacity: 0.78,
-      side: THREE.DoubleSide
+      opacity: 0.55
     });
 
-    const waterfalls = [];
+    const foamLines = [];
 
-    for (const [x, y, z, w, h] of [
-      [-35, 8, -47, 12, 18],
-      [30, 7, -66, 10, 16]
-    ]) {
-      const fall = new THREE.Mesh(
-        new THREE.PlaneGeometry(w, h, 12, 16),
-        waterfallMaterial.clone()
+    for (let i = 0; i < 18; i++) {
+      const t = 0.12 + i * 0.043;
+      const point = riverCurve.getPointAt(t);
+
+      const foam = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 12, 8),
+        foamMaterial
       );
+
+      foam.position.copy(point);
+      foam.position.y = 0.35;
+      foam.scale.set(2.2, 0.15, 0.55);
+      scene.add(foam);
+      foamLines.push({ mesh: foam, t });
+    }
+
+    // WATERFALLS
+    const waterfalls = [];
+    const waterfallSplashes = [];
+
+    const waterfallPositions = [
+      [-43, 9, -43, 13, 19],
+      [-28, 8, -70, 12, 17]
+    ];
+
+    const waterfallRockMaterial = mat('#697c7c');
+
+    for (const [x, y, z, w, h] of waterfallPositions) {
+      const cliff = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(5, 1),
+        waterfallRockMaterial
+      );
+
+      cliff.position.set(x, y + 5, z - 2);
+      cliff.scale.set(1.8, 2.4, 1);
+      cliff.castShadow = true;
+      scene.add(cliff);
+
+      const fallGeometry = new THREE.PlaneGeometry(w, h, 12, 28);
+
+      const fallMaterial = new THREE.MeshStandardMaterial({
+        color: '#a9ecff',
+        emissive: '#38a8d5',
+        emissiveIntensity: 0.55,
+        transparent: true,
+        opacity: 0.9,
+        side: THREE.DoubleSide,
+        roughness: 0.15
+      });
+
+      const fall = new THREE.Mesh(fallGeometry, fallMaterial);
       fall.position.set(x, y, z);
+      fall.userData.basePositions =
+        fallGeometry.attributes.position.array.slice();
+
       scene.add(fall);
       waterfalls.push(fall);
+
+      const splash = new THREE.Mesh(
+        new THREE.CircleGeometry(5, 32),
+        new THREE.MeshBasicMaterial({
+          color: '#d9faff',
+          transparent: true,
+          opacity: 0.65,
+          side: THREE.DoubleSide
+        })
+      );
+
+      splash.rotation.x = -Math.PI / 2;
+      splash.position.set(x, 0.3, z + 1);
+      splash.scale.set(1.8, 0.7, 1);
+      scene.add(splash);
+      waterfallSplashes.push(splash);
     }
 
     // STONE BRIDGE
@@ -402,8 +507,6 @@ function WorldCanvas() {
     }
 
     // ROCKS
-    const rockMat = mat('#7c8580');
-
     for (let i = 0; i < 38; i++) {
       const rock = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.8 + Math.random(), 1),
@@ -559,6 +662,7 @@ function WorldCanvas() {
 
       character.update(time, delta);
 
+      // CLOUD MOVEMENT
       clouds.forEach((cloud, index) => {
         cloud.position.x += 0.32 * delta;
 
@@ -569,15 +673,64 @@ function WorldCanvas() {
         cloud.position.y += Math.sin(time * 0.25 + index) * 0.001;
       });
 
+      // TREE MOVEMENT
       trees.forEach((item, index) => {
         item.rotation.z = Math.sin(time * 0.45 + index) * 0.008;
       });
 
+      // FLOWING RIVER ANIMATION
+      const riverPosition = riverGeometry.attributes.position;
+
+      for (let i = 0; i < riverPosition.count; i++) {
+        const x = riverBasePositions[i * 3];
+        const z = riverBasePositions[i * 3 + 2];
+
+        riverPosition.array[i * 3 + 1] =
+          riverBasePositions[i * 3 + 1] +
+          Math.sin(time * 2.5 + x * 0.15 + z * 0.12) * 0.09;
+      }
+
+      riverPosition.needsUpdate = true;
+      riverGeometry.computeVertexNormals();
+
+      // WATERFALL ANIMATION
       waterfalls.forEach((fall, index) => {
+        const positions = fall.geometry.attributes.position;
+        const base = fall.userData.basePositions;
+
+        for (let i = 0; i < positions.count; i++) {
+          const x = base[i * 3];
+          const y = base[i * 3 + 1];
+
+          positions.array[i * 3 + 2] =
+            base[i * 3 + 2] +
+            Math.sin(time * 4 + y * 0.7 + x * 0.3 + index) * 0.16;
+        }
+
+        positions.needsUpdate = true;
+        fall.geometry.computeVertexNormals();
+
         fall.material.opacity =
-          0.72 + Math.sin(time * 2.4 + index) * 0.06;
+          0.78 + Math.sin(time * 3 + index) * 0.12;
       });
 
+      // WATER SPLASH ANIMATION
+      waterfallSplashes.forEach((splash, index) => {
+        const pulse = 1 + Math.sin(time * 3 + index) * 0.12;
+        splash.scale.set(1.8 * pulse, 0.7 * pulse, 1);
+      });
+
+      // FOAM MOVEMENT
+      foamLines.forEach(({ mesh, t }, index) => {
+        const progress = (t + time * 0.025) % 1;
+        const point = riverCurve.getPointAt(progress);
+
+        mesh.position.x = point.x;
+        mesh.position.z = point.z;
+        mesh.position.y = 0.38 + Math.sin(time * 3 + index) * 0.08;
+      });
+
+      // MAGIC PARTICLES
       const positions = particleGeometry.attributes.position.array;
 
       for (let i = 0; i < particleCount; i++) {
@@ -587,6 +740,7 @@ function WorldCanvas() {
 
       particleGeometry.attributes.position.needsUpdate = true;
 
+      // LANTERN GLOW
       lanterns.forEach((lamp, index) => {
         lamp.scale.setScalar(1 + Math.sin(time * 2 + index) * 0.075);
       });
