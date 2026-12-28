@@ -188,6 +188,75 @@ function WorldCanvas() {
     hill(-105, 4, 34, 17, 44, '#668a56');
     hill(105, 5, 36, 18, 44, '#4b7149');
 
+    // FLOATING MAGICAL ISLANDS
+    const floatingIslands = [];
+
+    const crystalMaterial = new THREE.MeshStandardMaterial({
+      color: '#a8f5ff',
+      emissive: '#38c9ff',
+      emissiveIntensity: 2.5,
+      roughness: 0.2,
+      metalness: 0.3
+    });
+
+    const islandGrass = mat('#568b50');
+    const islandRock = mat('#777c83');
+    const islandLeaves = mat('#315d38');
+
+    function createFloatingIsland(x, y, z, scale = 1) {
+      const island = new THREE.Group();
+
+      const top = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 32, 24),
+        islandGrass
+      );
+      top.scale.set(8, 1.5, 7);
+      top.position.y = 0;
+      top.castShadow = true;
+      top.receiveShadow = true;
+      island.add(top);
+
+      const rock = new THREE.Mesh(
+        new THREE.ConeGeometry(7, 11, 8),
+        islandRock
+      );
+      rock.position.y = -5;
+      rock.rotation.y = 0.4;
+      rock.castShadow = true;
+      island.add(rock);
+
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.3),
+        crystalMaterial
+      );
+      crystal.position.set(0, 2.5, 0);
+      island.add(crystal);
+
+      for (let i = 0; i < 3; i++) {
+        const treeTop = new THREE.Mesh(
+          new THREE.ConeGeometry(1.2, 3.5, 8),
+          islandLeaves
+        );
+        treeTop.position.set(-3 + i * 3, 2, -2);
+        island.add(treeTop);
+      }
+
+      island.position.set(x, y, z);
+      island.scale.setScalar(scale);
+      scene.add(island);
+
+      floatingIslands.push({
+        island,
+        crystal,
+        baseY: y,
+        offset: floatingIslands.length
+      });
+    }
+
+    createFloatingIsland(-42, 28, -55, 1.1);
+    createFloatingIsland(43, 34, -68, 0.9);
+    createFloatingIsland(0, 42, -100, 1.3);
+
     // ROYAL CASTLE
     const castle = new THREE.Group();
     castle.position.set(0, 0, -42);
@@ -661,6 +730,16 @@ function WorldCanvas() {
       const time = clock.elapsedTime;
 
       character.update(time, delta);
+
+      // FLOATING ISLAND ANIMATION
+      floatingIslands.forEach(({ island, crystal, baseY, offset }) => {
+        island.position.y =
+          baseY + Math.sin(time * 0.7 + offset * 2) * 1.1;
+
+        island.rotation.y = Math.sin(time * 0.25 + offset) * 0.08;
+        crystal.rotation.y += delta * 0.8;
+        crystal.rotation.x = Math.sin(time * 0.8 + offset) * 0.16;
+      });
 
       // CLOUD MOVEMENT
       clouds.forEach((cloud, index) => {
